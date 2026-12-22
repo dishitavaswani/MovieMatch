@@ -1,0 +1,428 @@
+import http from 'node:http';
+import { groupResults } from './group.js';
+import { randomBytes } from 'node:crypto';
+import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { networkInterfaces } from 'node:os';
+import { movies, deck, createDeck, modelInfo, languages, cinemas, accepts } from './catalog.js';
+import { newProfile, newPair, learnNight, snapshotProfiles, recommendations, neuralRatings, genres, personalDeck, nextDiscovery, train } from './model.js';
+
+const root = path.dirname(fileURLToPath(import.meta.url));
+const dataDirectory = process.env.MOVIEMATCH_DATA_DIR || path.join(root, '.data');
+const dataFile = path.join(dataDirectory, 'rooms.json');
+const rooms = new Map();
+const drafts = new WeakMap();
+const resultCache = new WeakMap();
+let migrated = false;
+try {
+  for (const room of JSON.parse(await readFile(dataFile, 'utf8'))) {
+    if (room.feedback?.completedAt && !room.feedback.individual) {
+      room.feedback.individual = [0.5, 0.5];
+      migrated = true;
+    }
+    if (!room.deck) {
+      const hasVotes = room.players.some(person => Object.keys(person.votes).length);
+      room.deck = hasVotes ? [...deck] : createDeck();
+      migrated = true;
+    }
+    for (const person of room.players) {
+      if (!person.profileId) {
+        person.profileId = randomBytes(24).toString('hex');
+        migrated = true;
+      }
+    }
+    rooms.set(room.code, room);
+  }
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+}
+let saveQueue = Promise.resolve();
+function save() {
+  const snapshot = JSON.stringify([...rooms.values()]);
+  saveQueue = saveQueue.catch(() => {}).then(async () => {
+    await mkdir(dataDirectory, { recursive: true });
+    await writeFile(dataFile + '.tmp', snapshot);
+    await rename(dataFile + '.tmp', dataFile);
+  });
+  return saveQueue;
+}
+if (migrated) await save();
+const token = () => randomBytes(24).toString('hex');
+const identities = new Map();
+const individuals = new Map();
+const partnerships = new Map();
+const catalog = new Map(movies.map(movie => [movie.id, movie]));
+
+function player(name, previousToken) {
+  const person = { name, token: token(), profileId: identities.get(previousToken) || token(), votes: {} };
+  identities.set(person.token, person.profileId);
+  return person;
+}
+
+function profiles(room) {
+  const ids = room.players.map(person => person.profileId);
+  const key = [...ids].sort().join('/');
+  if (!partnerships.has(key)) partnerships.set(key, newPair());
+  for (const id of ids) if (!individuals.has(id)) individuals.set(id, newProfile(id));
+  return { people: ids.map(id => individuals.get(id)), pair: partnerships.get(key) };
+}
+
+function remember(room) {
+  const { people, pair } = profiles(room);
+  learnNight(people, pair, catalog.get(room.selected), room.feedback);
+}
+
+// Completed rooms are the durable event log, replayed exactly once at startup.
+for (const room of rooms.values()) {
+  for (const person of room.players) identities.set(person.token, person.profileId);
+}
+for (const room of [...rooms.values()].filter(room => room.feedback?.completedAt && room.feedback.individual)
+    .sort((a,b) => a.feedback.completedAt - b.feedback.completedAt)) remember(room);
+
+function freezeProfiles(room) {
+  const { people, pair } = profiles(room);
+  room.history = snapshotProfiles(people, pair, Date.now());
+  room.weights = room.history.pair.weights;
+}
+
+const cleanName = (value, fallback) => typeof value === 'string' && value.trim() ? value.trim().slice(0, 24) : fallback;
+const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
+const send = (response, status, data) => {
+  response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  response.end(JSON.stringify(data));
+};
+const fail = (status, message) => { throw Object.assign(new Error(message), { status }); };
+async function body(request) {
+  let raw = '';
+  for await (const chunk of request) {
+    raw += chunk;
+    if (raw.length > 15000) fail(413, 'Request is too large.');
+  }
+  try { return raw ? JSON.parse(raw) : {}; } catch { fail(400, 'Invalid request.'); }
+}
+function filteredDeck(pool, choices, partner, filters) {
+  const affinity = movie => movie.genres.filter(value => choices.includes(value)).length
+    + Number(filters.languageMode === 'preferred' && filters.languages.includes(movie.language));
+  const ranked = pool.map(movie => ({ movie, score: affinity(movie) + Math.random() }))
+    .sort((a,b) => b.score - a.score).map(row => row.movie.id);
+  const allowed = new Set(ranked);
+  const shared = (partner.deck || []).filter((id,i) => i % 2 && allowed.has(id));
+  const rest = ranked.filter(id => !shared.includes(id));
+  return Array.from({ length: 12 }, (_,i) => i % 2 && shared.length ? shared.shift() : rest.shift());
+}
+
+// Existing swipes count as setup for rooms created before the questionnaire.
+function setupComplete(room) {
+  return room.connected && room.conflictCount == null &&
+    room.players.every(p => p.filters || Object.keys(p.votes).length);
+}
+
+function swipingStarted(room) {
+  return room.swipingStarted || room.players.some(p => Object.keys(p.votes).length > 0);
+}
+
+function snapshot(room, index) {
+  const current = room.players[index];
+  const partner = room.capacity ? {} : room.players[1-index];
+  const preview = drafts.get(partner);
+  const preferencesReady = setupComplete(room);
+  const counts = room.players.map(person => Object.keys(person.votes).length);
+  const ready = preferencesReady && counts.every(count => count === room.deck.length);
+  if (ready && !resultCache.has(room)) {
+    const candidates = movies.filter(movie => room.players.every(person => accepts(movie, person.filters)));
+    resultCache.set(room, room.capacity ? groupResults(room,candidates) :
+      recommendations(room.players[0].votes, room.players[1].votes, room.players.map(person => person.preferences || []), candidates, room.weights || {}, room.history?.individual, room.players.map(p=>p.filters)));
+  }
+  return {
+    nights: room.history?.pair.count || 0,
+    personalNights: room.history?.individual[index].count ?? individuals.get(current.profileId)?.count ?? 0,
+    code: room.code, index, preferencesReady, deck: preferencesReady ? current.deck || room.deck : [],
+    capacity:room.capacity,
+    strategy:room.capacity ? room.strategy || 'fair' : undefined,
+    groupLikes:room.capacity && room.history ? room.players.map((p,i)=>
+      (room.history.pair.likes?.[p.profileId] || 0) + Number(!!room.feedback?.completedAt && room.feedback.ratings[i]>=4)) : undefined,
+    members:room.capacity ? room.players.map(p=>({
+      confirmed:!!p.filters, filters:drafts.get(p)?.filters || p.filters,
+      genres:drafts.get(p)?.genres || p.preferences || []
+    })) : undefined,
+    filters: current.filters || null,
+    canEditPreferences: !!current.filters && !swipingStarted(room),
+    reconfirm: !!room.reconfirm,
+    draft: drafts.get(current) || null,
+    partnerDraft: !!preview,
+    partnerBaseline: partner.baseline || null,
+    partnerFilters: preview?.filters || partner.filters || null,
+    partnerGenres: preview?.genres || partner.preferences || [],
+    conflictCount: room.conflictCount ?? null,
+    preferences: current.filters || counts[index] ? current.preferences || [] : null,
+    favorites: train(current.votes, current.preferences).favorites, total: room.deck.length, counts, ready, connected: room.connected,
+    names: room.players.map(person => person.name), votes: room.players[index].votes,
+    results: !ready ? null : room.capacity ? resultCache.get(room).map(({id,score})=>({id,score})) : resultCache.get(room),
+    feedback: room.feedback ? {
+      submitted: !!room.feedback.ratings[index], locked: room.feedback.ratings.some(Boolean),
+      forecast: room.feedback.forecast,
+      ratings: room.feedback.completedAt ? room.feedback.ratings : null
+    } : null,
+    selected: room.selected
+  };
+}
+async function api(request, response, url) {
+  if (request.method === 'GET' && url.pathname === '/api/catalog') return send(response, 200, { movies, deck, modelInfo: { ...modelInfo, neuralRatings }, genres, languages, cinemas });
+  if (request.method === 'GET' && url.pathname === '/api/network') {
+    const addresses = Object.values(networkInterfaces()).flat()
+      .filter(info => info.family === 'IPv4' && !info.internal).map(info => info.address);
+    return send(response, 200, { addresses });
+  }
+  if (request.method === 'POST' && url.pathname === '/api/rooms') {
+    const input = await body(request);
+    let code;
+    do { code = randomBytes(3).toString('hex').toUpperCase(); } while (rooms.has(code));
+    const room = { code, weights: {}, deck: createDeck(), players: [player(cleanName(input.name, 'Player 1'), input.previousToken), player('Partner')], connected: false, selected: null };
+    if (input.capacity !== undefined) {
+      if (!Number.isInteger(input.capacity) || input.capacity < 3 || input.capacity > 10) fail(400,'Choose 3 to 10 people.');
+      room.capacity=input.capacity;
+      room.strategy=input.strategy ?? 'combined';
+      if (!['fair','nash','tracking','combined','attention','equitable','sasrec','calibrated','hybrid'].includes(room.strategy)) fail(400,'Unknown group strategy.');
+      room.players.pop();
+    }
+    rooms.set(code, room);
+    await save();
+    return send(response, 201, { token: room.players[0].token, state: snapshot(room, 0) });
+  }
+  const match = url.pathname.match(/^\/api\/rooms\/([a-f0-9]{6})(?:\/(join|local|draft|edit|preferences|vote|undo|choose|rate|name|again))?$/i);
+  if (!match) fail(404, 'Endpoint not found.');
+  const room = rooms.get(match[1].toUpperCase());
+  if (!room) fail(404, 'This room could not be found. Check your code.');
+  const action = match[2];
+  if (request.method === 'POST' && action === 'join') {
+    if (room.capacity) {
+      const input = await body(request);
+      const slot = room.players.length;
+      if (slot >= room.capacity) fail(409,'This group is full.');
+      const guest = player(cleanName(input.name,'Player '+(slot+1)),input.previousToken);
+      if (room.players.some(p=>p.profileId===guest.profileId)) fail(409,'Already in this group.');
+      room.players.push(guest);
+      room.connected = room.players.length === room.capacity;
+      if (room.connected) freezeProfiles(room);
+      await save();
+      return send(response,200,{token:guest.token,state:snapshot(room,slot)});
+    }
+    if (room.connected) fail(409, 'This room already has two people.');
+    const input = await body(request);
+    if (room.connected) fail(409, 'This room already has two people.');
+    const guest = player(cleanName(input.name, 'Partner'), input.previousToken);
+    if (guest.profileId === room.players[0].profileId) fail(409, 'Use a different player profile to join.');
+    room.players[1] = guest;
+    room.connected = true;
+    freezeProfiles(room);
+    await save();
+    return send(response, 200, { token: room.players[1].token, state: snapshot(room, 1) });
+  }
+  const auth = request.headers.authorization?.replace(/^Bearer /, '');
+  const index = room.players.findIndex(person => person.token === auth);
+  if (index < 0) fail(401, 'Join the room to continue.');
+  if (request.method === 'GET' && !action) return send(response, 200, snapshot(room, index));
+  if (request.method !== 'POST') fail(405, 'Method not allowed.');
+  const input = await body(request);
+  const person = room.players[index];
+  if (action === 'again') {
+    if (!room.capacity || !room.feedback?.completedAt) fail(409,'Everyone must rate this movie first.');
+    if (!room.nextRoom) {
+      let code;
+      do { code = randomBytes(3).toString('hex').toUpperCase(); } while (rooms.has(code));
+      const next = { code, capacity:room.capacity, strategy:room.strategy || 'fair',
+        players:room.players.map(p=>player(p.name,p.token)), connected:true, deck:createDeck(), selected:null };
+      freezeProfiles(next);
+      room.nextRoom=code;
+      rooms.set(code,next);
+      await save();
+    }
+    const next=rooms.get(room.nextRoom);
+    return send(response,200,{token:next.players[index].token,state:snapshot(next,index)});
+  }
+  if (action === 'local') {
+    if (room.capacity) fail(409,'Use the group join button.');
+    if (index !== 0 || room.connected) fail(409, 'The partner seat is already taken.');
+    const partner = player('Partner', input.previousToken);
+    if (partner.profileId === room.players[0].profileId) fail(409, 'Use a different partner profile.');
+    room.players[1] = partner;
+    room.connected = true;
+    freezeProfiles(room);
+    await save();
+    return send(response, 200, { token: room.players[1].token, state: snapshot(room, 1) });
+  }
+  if (room.feedback?.ratings.some(Boolean) && ['undo', 'choose'].includes(action)) {
+    fail(409, 'This movie already has a rating. Start a new room for another pick.');
+  }
+  if (action === 'edit') {
+    if (swipingStarted(room)) fail(409, 'Preferences are locked after the first swipe.');
+    if (!person.filters || (!room.capacity && room.conflictCount != null)) fail(409, 'Your preferences are already editable.');
+    if (room.capacity) delete room.conflictCount;
+    if (setupComplete(room)) room.reconfirm = true;
+    for (const player of room.players) {
+      if (!player.filters) continue;
+      player.baseline ??= { ...player.filters, genres: player.preferences || [] };
+      drafts.set(player, {filters:player.filters, genres:player.preferences || []});
+      delete player.filters;
+      delete player.preferences;
+      delete player.deck;
+    }
+    await save();
+    return send(response, 200, snapshot(room, index));
+  }
+  if (action === 'preferences' || action === 'draft') {
+    if (setupComplete(room)) fail(409, 'Both players have confirmed their choices.');
+    if (Object.keys(person.votes).length) fail(409, 'Preferences are locked after swiping.');
+    const choices = input.genres;
+    if (!Array.isArray(choices) || choices.length > 4 || !choices.every(name => genres.includes(name))) {
+      fail(400, 'Choose up to four genres.');
+    }
+    const filters = { languages: input.languages ?? [], cinemas: input.cinemas ?? [], languageMode: input.languageMode ?? 'required' };
+    if (!['required','preferred'].includes(filters.languageMode)) fail(400, 'Invalid language mode.');
+    if (!Array.isArray(filters.languages) || !Array.isArray(filters.cinemas)
+        || !filters.languages.every(code => typeof code === 'string' && Object.hasOwn(languages, code))
+        || !filters.cinemas.every(name => cinemas.includes(name))) fail(400, 'Invalid language or cinema.');
+    const partner = room.players[1 - index];
+    if (action === 'draft') {
+      if (person.filters && room.conflictCount == null) fail(409, 'Already confirmed.');
+      drafts.set(person, { filters, genres: [...new Set(choices)] });
+      return send(response, 200, { shared: true });
+    }
+    const pool = movies.filter(movie => accepts(movie, filters));
+    if (pool.length < 12) fail(400, 'Too few films. Try another language or cinema.');
+    drafts.delete(person);
+    if (room.capacity) {
+      if (person.filters) fail(409,'Reopen preferences before changing your choices.');
+      if (pool.length < 17) fail(400,'Choose at least 17 films for 12 swipes and five recommendations.');
+      person.filters=filters;
+      person.preferences=[...new Set(choices)];
+      const common=pool.filter(m=>room.players.every(p=>accepts(m,p.filters)));
+      if (common.length<17) room.conflictCount=common.length;
+      if (setupComplete(room)) {
+        delete room.reconfirm;
+        // Keep five titles unseen by everyone, even if every swipe is a pass.
+        const shuffled=[...common];
+        for (let i=shuffled.length-1;i>0;i--) {
+          const j=Math.floor(Math.random()*(i+1));
+          [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+        }
+        room.reserve=shuffled.splice(0,5).map(m=>m.id);
+        for (const p of room.players) {
+          delete p.baseline;
+          p.deck=filteredDeck(shuffled,p.preferences,p===room.players[0]?{}:room.players[0],p.filters);
+          p.adaptive=true;
+        }
+      }
+      await save();
+      return send(response,200,snapshot(room,index));
+    }
+    // An active revision of a conflicting confirmation must be confirmed again.
+    if (drafts.has(partner) && partner.filters) delete partner.filters;
+    const common = pool.filter(movie => accepts(movie, partner.filters));
+    person.filters = filters;
+    person.preferences = [...new Set(choices)];
+    person.adaptive = true;
+    if (common.length < 12) {
+      // Preserve both confirmations so either player can resolve the conflict.
+      room.conflictCount = common.length;
+      await save();
+      return send(response, 200, snapshot(room, index));
+    }
+    delete room.conflictCount;
+    if (setupComplete(room)) {
+      delete room.reconfirm;
+      for (const player of room.players) delete player.baseline;
+    }
+    const restricted = [filters, partner.filters].some(f => f?.languages.length || f?.cinemas.length);
+    if (partner.filters && !Object.keys(partner.votes).length) {
+      partner.deck = restricted ? filteredDeck(common, partner.preferences, {}, partner.filters)
+        : [...personalDeck(room.deck, partner.preferences)];
+    }
+    person.deck = restricted ? filteredDeck(common, person.preferences, partner, filters)
+      : [...personalDeck(room.deck, person.preferences)];
+  } else if (action === 'vote') {
+    if (!setupComplete(room)) fail(409, 'Both players must confirm their preferences before swiping.');
+    const next = (person.deck || room.deck).find(id => !person.votes[id]);
+    if (!next || input.movieId !== next || !['like', 'pass', 'watched'].includes(input.vote)) fail(409, 'This card has already been rated or is invalid.');
+    person.preferences ??= [];
+    person.votes[next] = input.vote;
+    room.swipingStarted = true;
+    const position = Object.keys(person.votes).length;
+    if (person.adaptive && position < person.deck.length && position % 2 === 0) {
+      const shared = person.deck.filter((_, i) => i % 2 === 1);
+      const restricted = room.players.some(p => p.filters?.languages.length || p.filters?.cinemas.length);
+      const pool = restricted || room.capacity ? movies.filter(movie => !room.reserve?.includes(movie.id) && room.players.every(p => accepts(movie, p.filters))) : undefined;
+      const discovery = nextDiscovery(person.votes, person.preferences, shared, pool);
+      if (discovery) person.deck[position] = discovery.id;
+    }
+    resultCache.delete(room);
+    room.selected = null;
+    delete room.feedback;
+  } else if (action === 'undo') {
+    const previous = Object.keys(person.votes).at(-1);
+    if (previous) {
+      room.swipingStarted = true;
+      delete person.votes[previous];
+    }
+    resultCache.delete(room);
+    room.selected = null;
+    delete room.feedback;
+  } else if (action === 'name') {
+    person.name = cleanName(input.name, index === 0 ? 'Player 1' : 'Partner');
+  } else if (action === 'rate') {
+    if (!room.selected || room.selected !== input.movieId || !Number.isInteger(input.rating)
+        || input.rating < 1 || input.rating > 5) fail(400, 'Choose 1 to 5 stars for the current pick.');
+    const feedback = room.feedback;
+    if (!feedback) fail(409, 'Select the movie again to begin rating.');
+    if (feedback.ratings[index] && feedback.ratings[index] !== input.rating) fail(409, 'Rating already submitted.');
+    feedback.ratings[index] = input.rating;
+    if (feedback.ratings.every(Boolean) && !feedback.completedAt) {
+      feedback.completedAt = Date.now();
+      if (!feedback.individual) feedback.individual = [0.5, 0.5];
+      remember(room);
+    }
+  } else if (action === 'choose') {
+    const state = snapshot(room, index);
+    if (room.capacity) {
+      const pick = state.ready && resultCache.get(room).find(r=>r.id===input.movieId);
+      if (!pick) fail(400,'Choose a group recommendation.');
+      room.selected=pick.id;
+      room.feedback={individual:pick.predicted,reference:pick.reference,ratings:room.players.map(()=>null),forecast:pick.score/100,
+        base:pick.base,mutual:false,selectedAt:Date.now()};
+      await save();
+      return send(response,200,snapshot(room,index));
+    }
+    if (!state.ready || ![...state.results.matches, ...state.results.predictions].some(result => result.movie.id === input.movieId)) {
+      fail(400, 'Choose a movie from your results.');
+    }
+    const pick = [...state.results.matches, ...state.results.predictions].find(result => result.movie.id === input.movieId);
+    room.selected = input.movieId;
+    room.feedback = { individual: pick.predicted, ratings: [null, null], forecast: pick.forecast, base: pick.base,
+      mutual: pick.mutual, selectedAt: Date.now() };
+  } else {
+    fail(404, 'Endpoint not found.');
+  }
+  await save();
+  return send(response, 200, snapshot(room, index));
+}
+
+const server = http.createServer(async (request, response) => {
+  try {
+    const url = new URL(request.url, 'http://localhost');
+    if (url.pathname.startsWith('/api/')) return await api(request, response, url);
+    const publicDirectory = path.join(root, 'public');
+    const file = path.resolve(publicDirectory, '.' + decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname));
+    if (!file.startsWith(publicDirectory + path.sep)) fail(403, 'Forbidden.');
+    const content = await readFile(file);
+    response.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream' });
+    response.end(content);
+  } catch (error) {
+    if (!error.status && error.code !== 'ENOENT') console.error(error);
+    send(response, error.status || (error.code === 'ENOENT' ? 404 : 500), { error: error.status ? error.message : 'Unable to complete the request.' });
+  }
+});
+
+const port = Number(process.env.PORT || 3000);
+server.listen(port, '0.0.0.0', () => console.log(`MovieMatch is ready at http://localhost:${server.address().port}`));

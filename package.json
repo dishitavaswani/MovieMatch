@@ -1,0 +1,32 @@
+{
+  "name": "movie-match",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "evaluate": "node scripts/train-movielens.js --pairs --neural=0.75",
+    "train:ranking": "node scripts/train-neural.js --pairwise",
+    "train:content": "python scripts/content.py",
+    "choices": "node scripts/replay32.js --cached --choices",
+    "preferences": "node scripts/replay32.js --cached --preferences",
+    "refill": "node scripts/replay32.js --cached --refill",
+    "fixed": "node scripts/replay32.js --cached --fixed",
+    "train:sasrec": "node scripts/attention-data.js && node scripts/train-sasrec.js",
+    "sequential": "node scripts/replay32.js --cached --groups --sequential && node scripts/sequential-report.js",
+    "groups": "node scripts/replay32.js --cached --groups",
+    "train:attention": "node scripts/attention-data.js && node scripts/replay32.js --cached --train-attention",
+    "attention": "node scripts/replay32.js --cached --groups --attention && node scripts/welfare-report.js --attention",
+    "welfare": "node scripts/replay32.js --cached --groups --welfare && node scripts/welfare-report.js",
+    "retrieval": "node scripts/replay32.js --cached --retrieval",
+    "diagnose": "node scripts/replay32.js --cached --diagnose",
+    "simulate:32m": "node scripts/replay32.js",
+    "simulate": "node scripts/train-movielens.js --pairs --test-pairs --neural=0.75 --nights",
+    "feedback": "node scripts/feedback.js",
+    "compare": "node scripts/compare.js",
+    "train:neural": "node scripts/train-neural.js",
+    "train": "node scripts/train-movielens.js --neural=0.75",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" }
+}

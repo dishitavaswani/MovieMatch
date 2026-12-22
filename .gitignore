@@ -1,0 +1,13 @@
+node_modules/
+.data/
+*.log
+
+data/ml-32m.zip
+data/ml-32m/
+data/ml-latest-small/
+data/ml-latest-small.zip
+.env
+.env.*
+*.pem
+*.key
+__pycache__/
