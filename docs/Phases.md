@@ -1,0 +1,39 @@
+# Development phases and evidence
+
+This is a functional history reconstructed from code, reports and development discussions. The phases describe capabilities, without assigning speculative dates or release versions.
+
+| Phase | Status | Delivered evidence and remaining limits |
+| --- | --- | --- |
+| 1. Shared movie discovery | Implemented | [Browser](../public/app.js) and [server](../server.js) support invitation, local handoff, independent swipes, mutual matches and selection. |
+| 2. Historical ratings and personalization | Implemented | [Catalogue training](../scripts/train-movielens.js) fits collaborative features from latest-small. [Personal model](../model.js) learns from genre seeds and responses. The README reports validation RMSE 0.84036 stars against 1.03631 for the global mean. |
+| 3. Neural and content experiments | Implemented with offline comparisons | [Neural trainer](../scripts/train-neural.js) uses 32M histories and separate like/pass representations. The live configuration includes content. Pairwise loss remains experimental. On 1,130 comparison pairs, Precision@5 was 60.78% baseline, 60.48% ranking, 61.06% content and 60.69% together. |
+| 4. Adaptive discovery and memory | Implemented | Watched feedback, adaptive cards, star ratings, persistent individual and partnership state, incremental updates and decay. [Repeated-night replay](../scripts/simulate-nights.js) evaluates feedback independently of UI. Long-term gains remain uncertain. |
+| 5. Candidate quality | Implemented and offline | [Retrieval](../retrieval.js) merges personal candidates, diversifies and explores. [Choices](../scripts/choices.js), [diagnosis](../scripts/diagnose.js), [refill](../scripts/refill.js) and [fixed comparisons](../scripts/fixed.js) separate choice behavior and changing availability. |
+| 6. Joint setup | Implemented | Strict and soft languages, film industries, genre seeds, live drafts, overlap, conflict recovery, edit and reconfirmation before swiping. [Setup tests](../setup.test.js) protect these transitions. |
+| 7. Groups and repeated fairness | Implemented | 3–10 participants, five results, ratings and repeat rooms. [Welfare comparison](../data/welfare-report.md) covers original, Nash, tracking and combined policies. Tracked Nash remains the default. |
+| 8. Learned aggregation | Optional | [Attention comparison](../data/attention-report.md) reports 55.94% member likes for attention and 55.85% for fairness-trained attention. Fairness training narrowed their gap from 41.24 to 40.96 percentage points. |
+| 9. Calibration and sequences | Optional | [Sequential report](../data/sequential-report.md) shows calibration reduced fixed Brier from 0.17242 to 0.17125 while chronological likes stayed at 55.90%. SASRec plus calibration scored 55.89%. |
+| 10. Plateau audit | Implemented locally and offline | [Frequent-viewer statistics](../scripts/train-cohort.js) cover 692 outside reviewers and 1,011,801 ratings. The blend is selectable. Four-title carryover is replay-only. See below. |
+| 11. Documentation and learning | In progress | Six project references and root agent guidance created. Lesson 1 covered architecture and the request-to-feedback path. Lesson 2 on MovieLens preprocessing is next in the proposed learning sequence. |
+
+## Latest matched replay
+
+The [audit report](../data/audit-report.md) summarizes 704 equally weighted groups of sizes 3–10. Pair results are separate. The smallest and largest sizes contributed 402 and 8 groups respectively. Each group needs 310 later commonly rated titles. These participants have unusually extensive histories.
+
+| Strategy | Member likes | Least satisfied member | Unanimous |
+| --- | ---: | ---: | ---: |
+| Default on ten fresh films | 55.90% | 36.04% | 17.02% |
+| Blend on ten fresh films | 56.23% | 35.91% | 17.14% |
+| Default plus four random films | 58.85% | 38.89% | 19.17% |
+| Default plus four ranked films | 61.18% | 41.32% | 21.21% |
+| Blend plus four ranked films | 61.72% | 40.97% | 21.57% |
+
+The last row improves member likes by 5.82 percentage points over the first. The same-ten blend gain is only 0.33 points. Ranked carryover chooses four unselected fresh titles for one extra night. Default ranking with ranked carryover served the least satisfied viewer slightly better than the blend with ranked carryover.
+
+**Known issue** — Even uniform choice fell from 46.64% early to 37.51% late. The default fixed probe moved from 51.36% to 51.34%. The blend with carryover went from 51.55% to 51.49% on the probe. Candidate availability explains much of the apparent change. More feedback has yet to show sustained fixed-pool improvement.
+
+## Next decisions
+
+- **Planned by the user** — Pause feature work, study the code and test with a few people. Capture group size, language constraints, chosen rank, voluntary feedback, decision time and usability problems. Check repeat nights with the same people.
+- **Incomplete** — Real-world pilot outcomes, device coverage and measured long-term learning. No acceptance threshold has been agreed.
+- **Proposals only** — Compare more informative swipe selection with existing adaptive discovery, stronger online updates with current incremental profiles, and learned choice probabilities with fixed replay draws. Reassess after the pilot. No rollout is scheduled.

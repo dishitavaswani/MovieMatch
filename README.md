@@ -246,3 +246,9 @@ The replay begins with observed swipe order and appends only selected movies aft
 ### Local data
 
 Raw MovieLens archives, extracted rating tables, training histories and local room sessions are excluded from Git. The repository contains model weights, movie metadata and aggregate results. Use the app on a trusted local network. The original datasets remain subject to their providers' terms.
+
+### Diagnosing the group like rate
+
+See the [matched replay and fairness results](data/audit-report.md). With the MovieLens 32M replay cache prepared, run `npm run train:cohort` to regenerate the frequent-viewer statistics and `npm run audit` for both experiments. Run `node scripts/audit-report.js` to reproduce the report from saved results alone.
+
+The optional **Nash + frequent-viewer ratings** group setting blends personal predictions with a smoothed movie prior. Nash with long-term tracking remains the default. Carrying four unselected movies into the next night is a simulation experiment for small pools.

@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { movies, languages, accepts } from './catalog.js';
 import { suggestions, highlightOverlap, preferenceChanges } from './public/preferences.js';
-import { aggregate, welfare, fairnessWeights } from './group.js';
+import { aggregate, welfare, fairnessWeights, cohortRate, rankGroup } from './group.js';
 import { newProfile, newPair, snapshotProfiles, learnNight } from './model.js';
 
 test('Nash uses the geometric mean and gives underserved members a larger voice',()=>{
@@ -124,7 +124,7 @@ test('group rooms enforce capacity, shared confirmation, five picks and private 
   const api=await testApi(t);
   for(const capacity of [2,11,3.5]) await api('',null,{capacity},400);
   await api('',null,{capacity:3,strategy:'unknown'},400);
-  for(const [capacity,strategy] of [[3,undefined],[3,'equitable'],[3,'hybrid'],[10,'attention']]) {
+  for(const [capacity,strategy] of [[3,undefined],[3,'equitable'],[3,'hybrid'],[3,'blend'],[10,'attention']]) {
     const host=await api('',null,{capacity,strategy},201);
     assert.equal(host.state.strategy,strategy || 'combined');
     const path='/'+host.state.code;
@@ -283,4 +283,16 @@ test('both players must confirm before either receives cards or votes', {timeout
       }
     }
   }
+});
+
+test('blended group ranking ignores withheld ratings and handles unknown movies',()=>{
+  assert.equal(cohortRate({movieLensId:-1}),.5);
+  const history=snapshotProfiles([newProfile(),newProfile(),newProfile()],newPair(),Date.now());
+  const rows=movies.slice(0,10).map(movie=>({movie,scores:[.25,.5,.75]}));
+  const rank=stars=>rankGroup(rows.map(row=>({...row,ratings:[stars,stars,stars]})),[{}, {}, {}],history,'blend')
+    .map(p=>[p.movie.id,p.predicted]);
+  const picks=rank(1);
+  assert.deepEqual(picks,rank(5));
+  assert.equal(picks.length,5);
+  assert.ok(picks.every(([,ps])=>ps.every(p=>p>=0 && p<=1)));
 });

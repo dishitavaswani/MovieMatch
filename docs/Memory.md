@@ -1,0 +1,37 @@
+# MovieMatch session memory
+
+Read this first, then [AGENTS.md](../AGENTS.md) and the documents relevant to the task.
+
+## Current handoff
+
+The owner wants to understand the project from first principles and test with friends before expanding it. Development is paused for learning and a small pilot. Lesson 1 traced a room from the frontend through recommendations and feedback. The next suggested lesson is MovieLens 32M data and preprocessing, using actual local examples and beginner-friendly explanations. No pilot results have been supplied.
+
+**Latest task completed** — Inspected the existing working tree and created the documentation set plus root instructions. Scope was documentation only. Application behavior, models, tests and experiment outputs were left intact. No model training or new simulation was needed.
+
+**Validation** — All 25 Node tests passed. Checked 70 relative links across the seven new files, verified explicit npm run commands against package scripts and compared the five replay summaries with the saved audit report. No interactive device test was performed.
+
+## Where to resume
+
+| Question | Source |
+| --- | --- |
+| What does the app promise? | [PRD](PRD.md) |
+| How does a request reach a model? | [Architecture](Architecture.md) |
+| How should we test or reproduce results? | [Rules](Rules.md) |
+| Which experiments worked and what remains? | [Phases](Phases.md) |
+| How should screen states and preferences look? | [Design](Design.md) |
+| How do I start it? | [README](../README.md), Node 20+, `npm start`, http://localhost:3000 |
+
+## Decisions worth preserving
+
+- Pairs and groups have different recommendation paths. Pairs can show mutual likes and eight predictions. Groups reserve five unseen films and return five picks. The 12/17 setup thresholds reflect this difference.
+- Group default remains `combined`. The frequent-viewer blend improved average simulated likes slightly on equal pools but lowered the least satisfied member's rate. Calibration improved probability error without a comparable change in like rate.
+- The headline 61.72% requires an expanded replay pool. The same-pool blend scored 56.23% against 55.90%. Use [the audit](../data/audit-report.md) when explaining these numbers. Simulated member likes cannot establish actual group satisfaction.
+- Treat room files as sensitive. Local continuity depends on participant tokens and saved room history. Use a trusted network. Recheck the actual server state each session.
+
+## GitHub handoff
+
+The update for main bundles the group ranking and UI changes, cohort trainer and model, replay scripts, aggregate results, tests and documentation. All 25 tests passed again before packaging. Keep `data/cohort.json` alongside `group.js` because the module loads it at startup. Raw MovieLens files, local replay caches and private rooms remain excluded.
+
+## Update practice
+
+After each meaningful task, refresh the current handoff with scope, changed behavior, validation actually performed, unresolved issues and the next agreed step. Update [Phases](Phases.md) and the relevant technical or product references. Keep proposals separate from commitments. Avoid storing individual feedback or credentials here.

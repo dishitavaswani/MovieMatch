@@ -1,4 +1,4 @@
-import { train, neuralProfile, personalized, adjust, calibrate } from './model.js';
+import { train, neuralProfile, personalized, adjust, calibrate, community } from './model.js';
 import { modelInfo, movies } from './catalog.js';
 import { encode,predictNext } from './sasrec.js';
 const sequential=JSON.parse(readFileSync(new URL('./data/sasrec.json',import.meta.url)));
@@ -11,6 +11,11 @@ import { shortlist, languageBonus } from './retrieval.js';
 import {readFileSync} from 'node:fs';
 import {attention,context} from './attention.js';
 const networks=JSON.parse(readFileSync(new URL('./data/attention.json',import.meta.url)));
+const cohort=JSON.parse(readFileSync(new URL('./data/cohort.json',import.meta.url)));
+export function cohortRate(movie) {
+  const [likes,total]=cohort.items[movie.movieLensId] || [0,0];
+  return (likes+40*community(movie))/(total+40);
+}
 
 export const mean = xs => xs.reduce((a,b)=>a+b,0)/xs.length;
 export function aggregate(values, fair=true) {
@@ -38,6 +43,8 @@ export function welfare(values,mode,weights) {
 }
 
 export function rankGroup(rows, filters, history, mode='fair', observe) {
+  const strategy=mode;
+  if (['cohort','allCandidates','blend'].includes(strategy)) mode='combined';
   const calibration=mode==='calibrated'||mode==='hybrid';
   const states=mode==='sasrec'||mode==='hybrid'?history.individual.map(p=>encode(sequential,p.sequence || [])):null;
   if(calibration || states) mode='combined';
@@ -45,8 +52,11 @@ export function rankGroup(rows, filters, history, mode='fair', observe) {
   const learned=['attention','equitable'].includes(mode) ? networks[mode].params : null;
   const ctx=learned && context(successRates(history),history.pair.count);
   const scored = rows.map(({movie,scores,ratings,likes})=>{
+    const prior=strategy==='blend'||strategy==='cohort'?cohortRate(movie):null;
     const reference=scores.map((s,i)=>{
       const p=personalized(movie,s,history.individual[i]);
+      if(strategy==='cohort') return prior;
+      if(strategy==='blend') return .5*p+.5*prior;
       const next=states && predictNext(sequential,states[i],movie.movieLensId);
       return next==null ? p : .7*p+.3*next;
     });
@@ -58,7 +68,8 @@ export function rankGroup(rows, filters, history, mode='fair', observe) {
     return {movie,ratings,predicted,reference,individual,base,satisfaction,
       languageBonus: languageBonus(movie,filters)*2/filters.length};
   });
-  return shortlist(scored,5);
+  if(strategy==='cohort') return scored.sort((a,b)=>b.reference[0]-a.reference[0]).slice(0,5);
+  return shortlist(scored,5,'explore',strategy==='allCandidates'||strategy==='blend');
 }
 
 export function groupResults(room, pool) {

@@ -6,9 +6,12 @@ import {interval} from './choices.js';
 
 const neural=process.argv.includes('--attention');
 const sequential=process.argv.includes('--sequential');
-const experiment=sequential || neural || process.argv.includes('--welfare');
-const modes=sequential?['combined','calibrated','sasrec','hybrid']:neural?['fair','combined','attention','equitable']:experiment?['fair','nash','tracking','combined']:['average','frozen','fair'];
+const carry=process.argv.includes('--carry');
+const audit=process.argv.includes('--audit') || carry;
+const experiment=audit || sequential || neural || process.argv.includes('--welfare');
+const modes=audit?['combined','allCandidates','cohort','blend']:sequential?['combined','calibrated','sasrec','hybrid']:neural?['fair','combined','attention','equitable']:experiment?['fair','nash','tracking','combined']:['average','frozen','fair'];
 const weights=[.4,.25,.15,.1,.1];
+if(carry) modes.splice(1,3,'randomCarry','rankedCarry','blend');
 function metrics(ratings) {
   const likes=ratings.filter(r=>r>=4).length;
   return {liked:likes/ratings.length,majority:Number(likes>ratings.length/2),
@@ -23,9 +26,11 @@ function trial(nights,probe,filters,ranks,mode) {
   const timeline=[];
   const fixed=[];
   const wins=filters.map(()=>0);
+  let reserve=[],seed=1729;
+  const policy=carry && mode!=='blend'?'combined':mode;
   function test(history) {
     let squared=0,total=0;
-    const picks=rankGroup(probe,filters,history,mode,sequential?(pred,labels)=>{
+    const picks=rankGroup(probe,filters,history,policy,sequential?(pred,labels)=>{
       pred.forEach((p,i)=>{squared+=(p-Number(labels[i]>=4))**2;total++;});
     }:undefined);
     const summary=combine(picks.map(p=>metrics(p.ratings)),weights);
@@ -36,10 +41,33 @@ function trial(nights,probe,filters,ranks,mode) {
     const completedAt=night.at(-1).time;
     const history=snapshotProfiles(people,group,completedAt);
     if ([0,10,20].includes(i)) test(history);
-    const picks=rankGroup(night,filters,history,mode);
+    const available=night.concat(reserve);
+    const picks=rankGroup(available,filters,history,policy);
     const choice=picks[ranks[i]];
+    if(carry && mode!=='combined'){
+      const fresh=night.filter(r=>r.movie!==choice.movie);
+      if(mode==='randomCarry'){
+        reserve=[];
+        while(reserve.length<4){
+          seed=seed*16807%2147483647;
+          reserve.push(...fresh.splice(Math.floor(seed/2147483647*fresh.length),1));
+        }
+      } else {
+        reserve=rankGroup(fresh,filters,history,policy).slice(0,4)
+          .map(p=>fresh.find(r=>r.movie===p.movie));
+      }
+    }
     choice.ratings.forEach((rating,j)=>wins[j]+=Number(rating>=4));
-    timeline.push(metrics(choice.ratings));
+    const result=metrics(choice.ratings);
+    if(audit){
+      const rates=available.map(r=>metrics(r.ratings).liked).sort((a,b)=>b-a);
+      result.random=mean(rates);
+      result.perfect=weights.reduce((s,w,j)=>s+w*rates[j],0);
+      result.anyUnanimous=Number(rates[0]===1);
+      result.first=metrics(picks[0].ratings).liked;
+      result.expected=weights.reduce((s,w,j)=>s+w*metrics(picks[j].ratings).liked,0);
+    }
+    timeline.push(result);
     if (mode!=='frozen') learnNight(people,group,choice.movie,{...choice,completedAt,mutual:false});
   }
   test(snapshotProfiles(people,group,nights.at(-1).at(-1).time));
@@ -56,7 +84,7 @@ function summarize(samples) {
       fixed:[0,1,2,3].map(i=>summarizeBy(t=>t.fixed[i]))};
   }
   if (experiment) {
-    for (const mode of modes.slice(1)) for(const control of sequential?(mode==='hybrid'?modes.slice(0,3):['combined']):neural && mode==='equitable'?['fair','combined','attention']:['fair']) {
+    for (const mode of modes.slice(1)) for(const control of audit?(mode==='blend'?modes.slice(0,3):['combined']):sequential?(mode==='hybrid'?modes.slice(0,3):['combined']):neural && mode==='equitable'?['fair','combined','attention']:['fair']) {
       const delta=report[mode]['vs'+control[0].toUpperCase()+control.slice(1)]={};
       const diff=fn=>interval(samples.map(g=>mean(g[mode].map(fn))-mean(g[control].map(fn))));
       for(const key of ['worst','gap']) delta[key]=diff(t=>t.longTerm[key]);
@@ -121,6 +149,6 @@ export function simulateGroups(profiles,initialize) {
     assert.ok(samples.length>=2);
     results[size]=summarize(samples);
     console.log(size,samples.length,results[size][modes[0]].chronological[3].liked);
-    writeFileSync(sequential?'data/sequential-results.json':neural?'data/attention-results.json':experiment?'data/welfare-results.json':'data/group-results.json',JSON.stringify(results,null,2));
+    writeFileSync(carry?'data/carry-results.json':audit?'data/audit-results.json':sequential?'data/sequential-results.json':neural?'data/attention-results.json':experiment?'data/welfare-results.json':'data/group-results.json',JSON.stringify(results,null,2));
   }
 }

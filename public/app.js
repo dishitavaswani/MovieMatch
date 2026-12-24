@@ -218,6 +218,7 @@ function groupDialog(local=false) {
       <label class="form-label" for="strategy">How should we balance tastes?</label>
       <select id="strategy" name="strategy">
         <option value="combined">Nash + long-term fairness</option>
+        <option value="blend">Nash + frequent-viewer ratings</option>
         <option value="hybrid">Nash + SASRec + calibration</option>
         <option value="sasrec">Nash + SASRec</option>
         <option value="calibrated">Nash + personalized calibration</option>
@@ -285,9 +286,10 @@ function groupPicks() {
       <form class="stars">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="rating" value="${n}" required><span>${n} ★</span></label>`).join('')}<button class="primary">Submit rating</button></form>`}</section>`;
   return `<section class="group-picks"><h2>Five picks for everyone</h2>
     <p>${['attention','equitable'].includes(state.strategy)?'Neural attention weighs each person’s prediction using the group’s tastes and rating history.':
-      ['combined','nash','hybrid','calibrated','sasrec'].includes(state.strategy)?'Nash social welfare uses the geometric mean of individual predictions to penalize low scores.':'Group fit gives 65% weight to average enjoyment and 35% to the lowest prediction.'}
+      ['combined','nash','hybrid','calibrated','sasrec','blend'].includes(state.strategy)?'Nash social welfare uses the geometric mean of individual predictions to penalize low scores.':'Group fit gives 65% weight to average enjoyment and 35% to the lowest prediction.'}
+    ${state.strategy==='blend'?'Each prediction blends personal taste with ratings from frequent MovieLens viewers.':''}
     ${state.strategy==='equitable'?'Training gave extra credit for reaching people who liked fewer past picks.':''}
-    ${['combined','tracking','hybrid','calibrated','sasrec'].includes(state.strategy)?'People who liked fewer previous picks get more weight.':''} Language preferences and variety also guide the list.</p>
+    ${['combined','tracking','hybrid','calibrated','sasrec','blend'].includes(state.strategy)?'People who liked fewer previous picks get more weight.':''} Language preferences and variety also guide the list.</p>
     ${rating}<div class="results-grid">${state.results.map(({id,score},i)=>{
       const movie=movieById(id);
       return `<article class="result-card">${art(movie)}<div class="result-overlay"></div>

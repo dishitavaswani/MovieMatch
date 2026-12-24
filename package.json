@@ -14,6 +14,8 @@
     "fixed": "node scripts/replay32.js --cached --fixed",
     "train:sasrec": "node scripts/attention-data.js && node scripts/train-sasrec.js",
     "sequential": "node scripts/replay32.js --cached --groups --sequential && node scripts/sequential-report.js",
+    "train:cohort": "node scripts/train-cohort.js",
+    "audit": "node scripts/replay32.js --cached --groups --audit && node scripts/replay32.js --cached --groups --carry && node scripts/audit-report.js",
     "groups": "node scripts/replay32.js --cached --groups",
     "train:attention": "node scripts/attention-data.js && node scripts/replay32.js --cached --train-attention",
     "attention": "node scripts/replay32.js --cached --groups --attention && node scripts/welfare-report.js --attention",

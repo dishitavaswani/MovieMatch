@@ -184,7 +184,7 @@ async function api(request, response, url) {
       if (!Number.isInteger(input.capacity) || input.capacity < 3 || input.capacity > 10) fail(400,'Choose 3 to 10 people.');
       room.capacity=input.capacity;
       room.strategy=input.strategy ?? 'combined';
-      if (!['fair','nash','tracking','combined','attention','equitable','sasrec','calibrated','hybrid'].includes(room.strategy)) fail(400,'Unknown group strategy.');
+      if (!['fair','nash','tracking','combined','attention','equitable','sasrec','calibrated','hybrid','blend'].includes(room.strategy)) fail(400,'Unknown group strategy.');
       room.players.pop();
     }
     rooms.set(code, room);
