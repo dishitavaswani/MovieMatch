@@ -15,6 +15,8 @@ server.js → catalog.js → eligible films and metadata
 scripts/ → data/ checkpoints, caches, metrics and reports
 ```
 
+On the configured Windows account, hidden PowerShell shortcuts invoke [the Windows launcher](../scripts/start-windows.js). It checks the homepage on port 3000 and imports the server in the same Node process if necessary. The desktop shortcut adds `--open` to launch the default browser. The shortcuts live outside Git. This is per-user sign-in startup without automatic crash recovery.
+
 ## Trace a room through the code
 
 1. [Browser](../public/app.js) `initialize` loads the catalogue and restores credentials or creates/joins a room. `request` uses GET for reads and POST with a body for changes. `persist` keeps credentials and profile references in localStorage. The polling timer runs every 500 ms with guards for concurrent work, stale responses and a slower cadence once setup is locked.

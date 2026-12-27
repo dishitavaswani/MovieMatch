@@ -32,6 +32,10 @@ The last row improves member likes by 5.82 percentage points over the first. The
 
 **Known issue** — Even uniform choice fell from 46.64% early to 37.51% late. The default fixed probe moved from 51.36% to 51.34%. The blend with carryover went from 51.55% to 51.49% on the probe. Candidate availability explains much of the apparent change. More feedback has yet to show sustained fixed-pool improvement.
 
+## Windows startup
+
+Implemented locally. The sign-in shortcut starts the server and the desktop shortcut opens or starts it. Both returned the MovieMatch homepage using one listener in a manual shortcut test. A new Windows sign-in remains untested.
+
 ## Next decisions
 
 - **Planned by the user** — Pause feature work, study the code and test with a few people. Capture group size, language constraints, chosen rank, voluntary feedback, decision time and usability problems. Check repeat nights with the same people.

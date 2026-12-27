@@ -14,6 +14,12 @@ npm start
 
 Open [http://localhost:3000](http://localhost:3000). The trained movie catalog is included. There are no packages to install or API keys to configure.
 
+### Windows shortcuts
+
+On the configured Windows account, MovieMatch starts quietly at sign-in. Double-click the **MovieMatch** desktop shortcut to open the app or start it again. Closing the browser leaves the server running. Use a trusted network since the server also accepts LAN connections.
+
+To disable automatic startup, press Win+R, enter `shell:startup` and remove only the MovieMatch shortcut. Signing out stops the current session. The desktop shortcut still works independently. Shortcuts are local to this computer and depend on the project and Node paths. A fresh clone still uses `npm start`.
+
 ## Two-person movie night
 
 1. Open your room and invite your partner using the room link or pass the device after confirming your preferences.

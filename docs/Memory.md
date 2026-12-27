@@ -6,9 +6,9 @@ Read this first, then [AGENTS.md](../AGENTS.md) and the documents relevant to th
 
 The owner wants to understand the project from first principles and test with friends before expanding it. Development is paused for learning and a small pilot. Lesson 1 traced a room from the frontend through recommendations and feedback. The next suggested lesson is MovieLens 32M data and preprocessing, using actual local examples and beginner-friendly explanations. No pilot results have been supplied.
 
-**Latest task completed** — Inspected the existing working tree and created the documentation set plus root instructions. Scope was documentation only. Application behavior, models, tests and experiment outputs were left intact. No model training or new simulation was needed.
+**Latest task completed** — Added the Windows launcher and installed MovieMatch shortcuts in this user's Startup and Desktop folders. Tested both shortcuts directly and confirmed the same process served the homepage on port 3000. Actual sign-out and sign-in were not tested. Keep the project path stable. See README for disabling startup.
 
-**Validation** — All 25 Node tests passed. Checked 70 relative links across the seven new files, verified explicit npm run commands against package scripts and compared the five replay summaries with the saved audit report. No interactive device test was performed.
+**Earlier documentation validation** — All 25 Node tests passed and 70 relative links were checked.
 
 ## Where to resume
 
