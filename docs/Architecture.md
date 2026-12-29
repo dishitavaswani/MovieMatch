@@ -22,8 +22,10 @@ On the configured Windows account, hidden PowerShell shortcuts invoke [the Windo
 1. [Browser](../public/app.js) `initialize` loads the catalogue and restores credentials or creates/joins a room. `request` uses GET for reads and POST with a body for changes. `persist` keeps credentials and profile references in localStorage. The polling timer runs every 500 ms with guards for concurrent work, stale responses and a slower cadence once setup is locked.
 2. [Server](../server.js) serves static files from `public/` and dispatches JSON through `api`. GET `/api/catalog` supplies movies, model information and setup options. GET `/api/network` supplies machine addresses for sharing. POST `/api/rooms` creates a six-character hexadecimal room code and returns a seat token and state.
 3. Under `/api/rooms/{code}`, POST `join` adds a guest. A bearer token identifies a seat for room reads and authenticated actions. `local` adds a pair partner. `name` changes a name. `draft`, `edit` and `preferences` manage setup. `vote` and `undo` change swipe history. `choose`, `rate` and group `again` handle outcomes and continuation.
-4. `snapshot` builds the requesting seat's view. Drafts live in a WeakMap. Confirmed filters and genre seeds live on players. `setupComplete` gates deck access. The server checks the next card on each vote. Group setup sets five common titles aside before building adaptive decks.
-5. When all vote counts reach the deck length, `snapshot` filters by every participant's `accepts` and caches results per room. Group responses reduce ranked rows to IDs and scores. Feedback stores the forecast made before ratings. Only the last outstanding rating triggers `remember` → `learnNight`.
+4. `snapshot` builds the requesting seat's view. Drafts live in a WeakMap. Confirmed filters live on players. Legacy genre seeds remain supported by the API. `setupComplete` gates deck access. The server checks the next card on each vote. Group setup sets five common titles aside before building adaptive decks.
+5. For new setups, checkPrediction scores after each eligible vote and freezes on a match, manual finish or exhaustion. When any player reaches the end, append up to eight eligible cards absent from all decks, excluding reserved titles. Slower players retain their place. For results without cached scores, `snapshot` filters by every participant's `accepts` and caches results per room. Group responses reduce ranked rows to IDs and scores. Feedback stores the forecast made before ratings. Only the last outstanding rating triggers `remember` → `learnNight`.
+
+Startup migrates incomplete confirmed legacy decks to continuous swiping while keeping votes. Static assets require cache revalidation on reload.
 
 ## Persistence and identity
 
@@ -34,9 +36,9 @@ On the configured Windows account, hidden PowerShell shortcuts invoke [the Windo
 
 ## Catalogue and prediction pipeline
 
-[Catalogue](../catalog.js) combines curated records and `movielens-model.json` with `indian-films.json` and TMDB-keyed `languages.json`. App IDs, MovieLens IDs and TMDB IDs serve different lookups. Cinema is inferred from original language and production country. Missing metadata can leave it unset. The inspected default catalogue loaded 10,214 titles with 16 collaborative dimensions.
+[Catalogue](../catalog.js) combines curated records and `movielens-model.json` with `indian-films.json` and TMDB-keyed `languages.json`. App IDs, MovieLens IDs and TMDB IDs serve different lookups. Cinema is inferred from original language and production country. Missing metadata can leave it unset. The live world-films supplement merges by TMDB ID and normalized title/year. New films use genre, year and runtime features where the 16-dimensional collaborative representation is missing. Opening cards rotate eligible languages, prioritizing selected languages and then Hindi and English. Historical replay with MOVIEMATCH_MODEL skips this supplement.
 
-[Individual scoring](../model.js) builds feature vectors and fits regularized logistic weights to binary swipes, seeded by genre preferences. It ignores watched samples. `neuralProfile` combines learned like/pass representations and content information with the fallback model. The configured neural share is 0.75. Stored personal adjustments shift the log odds. `learnNight` updates local profile state without retraining the global checkpoint.
+[Individual scoring](../model.js) builds feature vectors and fits regularized logistic weights to binary swipes, with optional legacy genre seeds. It ignores watched samples. `neuralProfile` combines learned like/pass representations and content information with the fallback model. The configured neural share is 0.75. Stored personal adjustments shift the log odds. `learnNight` updates local profile state without retraining the global checkpoint.
 
 | Path | Decision |
 | --- | --- |

@@ -330,3 +330,16 @@ input { background: #161519; border: 1px solid #4a4049; color: var(--text); padd
 .group-form .choices .partner-mark { display:none; }
 #capacity, #strategy { width:100%; padding:12px; color:white; background:#28252b; border:1px solid var(--line); border-radius:10px; }
 @media(max-width:740px){.group-layout { grid-template-columns:1fr; } .layout .group-roster { order:2; }}
+
+.room-actions { display:flex; gap:8px; align-items:center; flex-shrink:0; }
+.dialog-error:not(:empty) { color:#ffbaab; margin-top:12px; font-size:14px; }
+@media(max-width:600px) {
+  .top-inner .brand > span:last-child { display:none; }
+  .room-actions .outline { padding:8px; min-height:36px; font-size:12px; }
+  .room-actions { gap:5px; }
+}
+
+.swipe-status { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px 18px; padding:10px 16px; text-align:center; background:#162921; border-bottom:1px solid #335448; color:#def7eb; font-size:14px; }
+.swipe-status strong { color:var(--mint); font-size:16px; }
+.swipe-status span { overflow-wrap:anywhere; }
+.swipe-status .outline { color:var(--mint); border-color:#477862; padding:6px 12px; min-height:32px; }

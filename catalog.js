@@ -88,12 +88,43 @@ for (const [id, [title, year, genres, poster, runtime]] of Object.entries(indian
     moods: [], art: artFor(genres), poster: poster ? 'https://image.tmdb.org/t/p/w780' + poster : null });
 }
 
+const posters = JSON.parse(readFileSync(new URL('./data/poster-ids.json', import.meta.url)));
+const posterFor = id => 'https://images.metahub.space/poster/medium/'+id+'/img';
+for (const movie of movies) {
+  const id = movie.tmdbId === 66344 ? 'tt0422908' : posters[movie.movieLensId];
+  if (id && !movie.poster) movie.poster = posterFor(id);
+}
+// Keep historical experiments on their original catalogue.
+if (!process.env.MOVIEMATCH_MODEL) {
+  const known = new Set(movies.map(m=>m.tmdbId).filter(Boolean));
+  for (const film of JSON.parse(readFileSync(new URL('./data/releases.json', import.meta.url)))) {
+    if (known.has(film.tmdbId)) continue;
+    const genres = film.genres.map(normalizeGenre);
+    movies.push({...film,genres,moods:[],art:artFor(genres),poster:posterFor(film.id)});
+    if (film.tmdbId) known.add(film.tmdbId);
+  }
+  const countries = {hi:'IN',ta:'IN',te:'IN',ml:'IN',bn:'IN',ko:'KR',ja:'JP',mr:'IN',kn:'IN',gu:'IN',pa:'IN'};
+  const titles = new Set(movies.map(m=>m.title.toLowerCase()+'|'+m.year));
+  for(const [tmdbId,title,year,lang,raw,path,runtime] of JSON.parse(readFileSync(new URL('./data/world-films.json',import.meta.url)))){
+    const key=title.toLowerCase()+'|'+year;
+    if(known.has(tmdbId) || titles.has(key)) continue;
+    known.add(tmdbId);
+    titles.add(key);
+    const genres=raw.map(normalizeGenre);
+    metadata[tmdbId]=[lang,countries[lang]?[countries[lang]]:[]];
+    movies.push({id:'tmdb-'+tmdbId,tmdbId,title,year,genres,runtime,moods:[],art:artFor(genres),
+      poster:'https://image.tmdb.org/t/p/w500'+path});
+  }
+}
+
 export const languages = {
+  mr:'Marathi',pa:'Punjabi',kn:'Kannada',gu:'Gujarati',ur:'Urdu',
   en: 'English', hi: 'Hindi', ta: 'Tamil', te: 'Telugu', ml: 'Malayalam', bn: 'Bengali',
   ko: 'Korean', ja: 'Japanese', es: 'Spanish', fr: 'French', de: 'German', it: 'Italian',
   zh: 'Mandarin', cn: 'Cantonese', ru: 'Russian', pt: 'Portuguese', sv: 'Swedish', da: 'Danish'
 };
 const industries = [
+  ['Kannada cinema','IN','kn'],['Marathi cinema','IN','mr'],['Punjabi cinema','IN','pa'],['Gujarati cinema','IN','gu'],
   ['Hollywood', 'US', 'en'], ['Bollywood', 'IN', 'hi'], ['Kollywood', 'IN', 'ta'],
   ['Tollywood', 'IN', 'te'], ['Malayalam cinema', 'IN', 'ml'], ['Bengali cinema', 'IN', 'bn'],
   ['Korean cinema', 'KR', 'ko'], ['Japanese cinema', 'JP', 'ja']

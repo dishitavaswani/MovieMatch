@@ -1,6 +1,6 @@
 # MovieMatch
 
-MovieMatch helps 2–10 people pick a movie together. Each person sets language and genre preferences, swipes independently and rates the final pick. Group Mode supports live room invites, shared devices and repeated movie nights.
+MovieMatch helps 2–10 people pick a movie together. Each person sets language and cinema preferences, swipes independently and rates the final pick. Group Mode supports live room invites, shared devices and repeated movie nights.
 
 The project includes MovieLens-trained models, adaptive swiping, group fairness experiments and reproducible offline evaluations. See the [SASRec and calibration results](data/sequential-report.md), [attention comparison](data/attention-report.md) and [Nash comparison](data/welfare-report.md).
 
@@ -20,10 +20,20 @@ On the configured Windows account, MovieMatch starts quietly at sign-in. Double-
 
 To disable automatic startup, press Win+R, enter `shell:startup` and remove only the MovieMatch shortcut. Signing out stops the current session. The desktop shortcut still works independently. Shortcuts are local to this computer and depend on the project and Node paths. A fresh clone still uses `npm start`.
 
+## Posters, recent films and live matching
+
+The multilingual supplement is built from the [TMDB v11 snapshot](https://huggingface.co/datasets/ada-datadruids/full_tmdb_movies_dataset). Save its CSV as .data/films.csv and run python scripts/world-films.py to rebuild data/world-films.json. Only the compact supplement is needed at runtime. The importer selects released non-adult features with posters, mixing high vote counts and later years within language quotas. This expands discovery without retraining the MovieLens network.
+
+The [Cinemeta feed](https://v3-cinemeta.strem.io/catalog/movie/top.json) supplies a local release snapshot. Run npm run refresh:movies and restart the server to refresh it. Previous IDs remain available for saved rooms. MovieLens links supply IMDb IDs for [MetaHub posters](https://images.metahub.space/). The browser requests external artwork and falls back to the local grid. Feed dates do not guarantee local availability. Unknown languages or industries cannot satisfy hard filters.
+
+For newly confirmed rooms, after three responses and at least one like per viewer, a mutual pair like or top score of 70/100 triggers results. This is a product heuristic. After three responses each, Show best picks now also works without likes. Participants on separate devices can swipe simultaneously. Whenever anyone reaches the end, up to eight eligible titles are appended to all decks without advancing anyone else. This continues until a decision or exhaustion. Historical replay metrics still use their original fixed inputs.
+
 ## Two-person movie night
 
+Open **Rooms** and select **Create room** or **New group** to get a code and invite link. Select **Join with code** to enter another host’s room. Enter a six-character code or paste an invite link on the same server. On a different device, open the host's invite link directly on the same Wi-Fi. Each local server has its own rooms.
+
 1. Open your room and invite your partner using the room link or pass the device after confirming your preferences.
-2. Select languages, film industries and up to four genres. Both players confirm before the first swipe. Each player rates 12 cards with adaptive discovery.
+2. Select languages and film industries. Both players confirm before the first swipe. The first deck has 12 cards. A match can end it early and extra rounds have no fixed count.
 3. When both people finish, open **Matches**. Shared likes are shown first, followed by movies predicted to suit both people.
 4. Choose a movie to make it tonight's pick.
 
@@ -160,7 +170,7 @@ Across nights 2–30 learning improved selected-title success from 33.46% to 33.
 
 ## Movie night preferences
 
-Each player can select original languages, cinema categories and up to four genres before swiping. Blank selections are open. Language and cinema are filters, with alternatives within each question. Genres guide ranking. The shared results use the intersection of both players' filters. Start a new room to change choices after swiping.
+Each player can select original languages and cinema categories before swiping. Blank selections are open. Language and cinema are filters, with alternatives within each question. The app infers genre preferences from swipes. The shared results use the intersection of both players' filters. Start a new room to change choices after swiping.
 
 Original language and production countries are matched by TMDB ID using [The Movies Dataset](https://www.kaggle.com/datasets/rounakbanik/the-movies-dataset). Industry labels approximate country and original language, such as US English for Hollywood and Indian Hindi for Bollywood. Audio tracks and dubbing availability vary by service. The catalog includes 466 additional Indian films with metadata-based scoring. The previous evaluation used the original MovieLens titles.
 

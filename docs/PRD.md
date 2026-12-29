@@ -11,11 +11,11 @@ Two friends or a group of up to ten need a movie they can watch together. They m
 | Stage | Observable behavior |
 | --- | --- |
 | Start | A pair can invite a partner or pass a device. A group creator selects 3–10 seats and a strategy. Participants can join by code or link or take turns locally. Full groups reject extra participants. |
-| Set preferences | Choose languages, required or preferred language matching, cinema industries and up to four genres. Examples include Hindi, English, Bollywood and Hollywood. Empty selections allow broad discovery. Genres seed taste. Different genres alone do not prevent a match. |
+| Set preferences | Choose languages, required or preferred language matching and cinema industries. Examples include Hindi, English, Bollywood and Hollywood. Empty selections allow broad discovery. Confirm to begin swiping once everyone is ready. Genre taste is learned from responses. |
 | Coordinate | Participants see draft selections before confirmation. Distinguish shared and other-only options. Pair setup shows suggested changes and differences after edits. Groups show member choices and counts. |
 | Resolve conflicts | The intersection of eligible titles must support 12 cards for a pair or 17 films for a group. Offer broader filters or preferred languages. Never silently discard a required constraint. |
 | Confirm | Keep cards unavailable until the room is connected, everyone confirms and there is no conflict. Reopen before the first swipe, clear existing confirmations and require everyone to confirm again. After swiping starts the lock survives undo. |
-| Discover | Each viewer responds to 12 cards with like, pass or already watched. Adapt later cards from previous answers. Wait for all decks to finish before revealing results. |
+| Discover | Each viewer starts with up to 12 cards with like, pass or already watched. Adapt later cards from previous answers. After three responses each, allow manual results. With at least one like per person, stop on mutual pair likes or a top score of 70+. Allow concurrent swipes on separate devices. Extend the queue whenever any participant reaches its end, until a decision or exhaustion. |
 | Decide | Pairs see mutual likes and up to eight further recommendations. Groups see five ranked films. Exclude current passes and watched titles from suggestions. People make the final choice. |
 | Review | Collect a whole number from one to five stars per person. Hide individual ratings until everyone submits. Lock the choice once rating begins. Update histories once per completed night. |
 | Return | Recognize returning participants through browser credentials. Completed groups can start another night with the same membership and strategy. |

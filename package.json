@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
+    "refresh:movies": "node scripts/releases.js",
     "evaluate": "node scripts/train-movielens.js --pairs --neural=0.75",
     "train:ranking": "node scripts/train-neural.js --pairwise",
     "train:content": "python scripts/content.py",

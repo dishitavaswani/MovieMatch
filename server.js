@@ -32,6 +32,14 @@ try {
         migrated = true;
       }
     }
+    // Resume old decks without resetting votes or reopening completed results.
+    if (!room.continuous && !room.selected && setupComplete(room) &&
+        room.players.some(p=>Object.keys(p.votes).length < room.deck.length)) {
+      for(const p of room.players) p.deck ??= [...room.deck];
+      room.continuous=true;
+      if(room.players.some(p=>Object.keys(p.votes).length===room.deck.length)) checkPrediction(room);
+      migrated=true;
+    }
     rooms.set(room.code, room);
   }
 } catch (error) {
@@ -123,20 +131,97 @@ function swipingStarted(room) {
   return room.swipingStarted || room.players.some(p => Object.keys(p.votes).length > 0);
 }
 
+function startSwiping(room, pool) {
+  room.continuous=true;
+  delete room.stop;
+  const available=pool.filter(m=>!room.reserve?.includes(m.id));
+  const fresh=available.filter(m=>m.released)
+    .sort((a,b)=>b.released.localeCompare(a.released)).slice(0,24);
+  const buckets=new Map();
+  for(const m of available){
+    if(!m.language) continue;
+    if(!buckets.has(m.language)) buckets.set(m.language,[]);
+    buckets.get(m.language).push(m);
+  }
+  const preferred=room.players.flatMap(p=>p.filters.languages);
+  const order=[...new Set([...preferred,'hi','en',...Array.from(buckets.keys())
+    .map(lang=>({lang,key:Math.random()})).sort((a,b)=>a.key-b.key).map(x=>x.lang)])]
+    .filter(lang=>buckets.has(lang));
+  const used=new Set(), genresSeen=new Set();
+  function place(slot,movie){
+    const id=movie.id;
+    used.add(id);
+    genresSeen.add(movie.genres[0]);
+    for(const p of room.players){
+      const old=p.deck.indexOf(id);
+      if(old>=0) p.deck[old]=p.deck[slot];
+      p.deck[slot]=id;
+    }
+  }
+  // Keep common discovery cards between the adaptive positions.
+  if(fresh.length) place(1,fresh[Math.floor(Math.random()*fresh.length)]);
+  for(const slot of [0,3,5,7,9,11]){
+    const lang=order.shift();
+    if(!lang) break;
+    let choices=buckets.get(lang).filter(m=>!used.has(m.id));
+    if(!choices.length) continue;
+    if(lang==='hi' && slot===0){
+      const hindi=choices.filter(m=>m.cinema==='Bollywood');
+      if(hindi.length) choices=hindi;
+    }
+    order.push(lang);
+    const variety=choices.filter(m=>!genresSeen.has(m.genres[0]) && m.year>=2000);
+    const films=variety.length ? variety : choices;
+    place(slot,films[Math.floor(Math.random()*films.length)]);
+  }
+}
+
+function checkPrediction(room, manual=false) {
+  const players=room.players;
+  if(!room.continuous) return;
+  const counts=players.map(p=>Object.keys(p.votes).length);
+  // Extend the shared queue as soon as the fastest viewer reaches its end.
+  // Other viewers retain their current card and independent vote history.
+  const refill=counts.some(n=>n===room.deck.length);
+  const enough=counts.every(n=>n>=3);
+  const positive=players.every(p=>Object.values(p.votes).includes('like'));
+  const complete=counts.every(n=>n===room.deck.length);
+  if(!manual && !(enough && positive) && !refill) return;
+  const pool=movies.filter(m=>players.every(p=>accepts(m,p.filters)));
+  if(refill && !manual){
+    const queued=new Set(players.flatMap(p=>p.deck));
+    const available=pool.filter(m=>!queued.has(m.id) && !room.reserve?.includes(m.id));
+    const ids=[];
+    while(available.length && ids.length<8){
+      const i=Math.floor(Math.random()*available.length);
+      ids.push(available.splice(i,1)[0].id);
+    }
+    room.deck.push(...ids);
+    for(const p of players) p.deck.push(...ids);
+    if(!ids.length && complete) room.stop='exhausted';
+  }
+  if(!manual && !room.stop && !(enough && positive)) return;
+  const picks=room.capacity ? groupResults(room,pool) :
+    recommendations(players[0].votes,players[1].votes,players.map(p=>p.preferences),pool,room.weights,room.history?.individual,players.map(p=>p.filters));
+  const match=room.capacity ? picks[0]?.score>=70 : picks.matches.length || picks.predictions[0]?.score>=70;
+  if(manual || (positive && match)) room.stop=manual?'requested':'match';
+  if(room.stop) resultCache.set(room,picks);
+}
+
 function snapshot(room, index) {
   const current = room.players[index];
   const partner = room.capacity ? {} : room.players[1-index];
   const preview = drafts.get(partner);
   const preferencesReady = setupComplete(room);
   const counts = room.players.map(person => Object.keys(person.votes).length);
-  const ready = preferencesReady && counts.every(count => count === room.deck.length);
+  const ready = preferencesReady && (room.continuous ? !!room.stop : counts.every(count => count === room.deck.length));
   if (ready && !resultCache.has(room)) {
     const candidates = movies.filter(movie => room.players.every(person => accepts(movie, person.filters)));
     resultCache.set(room, room.capacity ? groupResults(room,candidates) :
       recommendations(room.players[0].votes, room.players[1].votes, room.players.map(person => person.preferences || []), candidates, room.weights || {}, room.history?.individual, room.players.map(p=>p.filters)));
   }
   return {
-    nights: room.history?.pair.count || 0,
+    continuous:!!room.continuous, stop:room.stop, nights: room.history?.pair.count || 0,
     personalNights: room.history?.individual[index].count ?? individuals.get(current.profileId)?.count ?? 0,
     code: room.code, index, preferencesReady, deck: preferencesReady ? current.deck || room.deck : [],
     capacity:room.capacity,
@@ -191,7 +276,7 @@ async function api(request, response, url) {
     await save();
     return send(response, 201, { token: room.players[0].token, state: snapshot(room, 0) });
   }
-  const match = url.pathname.match(/^\/api\/rooms\/([a-f0-9]{6})(?:\/(join|local|draft|edit|preferences|vote|undo|choose|rate|name|again))?$/i);
+  const match = url.pathname.match(/^\/api\/rooms\/([a-f0-9]{6})(?:\/(join|local|draft|edit|preferences|vote|finish|undo|choose|rate|name|again))?$/i);
   if (!match) fail(404, 'Endpoint not found.');
   const room = rooms.get(match[1].toUpperCase());
   if (!room) fail(404, 'This room could not be found. Check your code.');
@@ -314,6 +399,7 @@ async function api(request, response, url) {
           p.deck=filteredDeck(shuffled,p.preferences,p===room.players[0]?{}:room.players[0],p.filters);
           p.adaptive=true;
         }
+        startSwiping(room,common);
       }
       await save();
       return send(response,200,snapshot(room,index));
@@ -335,6 +421,13 @@ async function api(request, response, url) {
       delete room.reconfirm;
       for (const player of room.players) delete player.baseline;
     }
+    if(setupComplete(room)){
+      room.reserve=common.length>12 ? [common[Math.floor(Math.random()*common.length)].id] : [];
+      const cards=common.filter(m=>!room.reserve.includes(m.id));
+      partner.deck=filteredDeck(cards,partner.preferences,{},partner.filters);
+      person.deck=filteredDeck(cards,person.preferences,partner,filters);
+      startSwiping(room,cards);
+    } else {
     const restricted = [filters, partner.filters].some(f => f?.languages.length || f?.cinemas.length);
     if (partner.filters && !Object.keys(partner.votes).length) {
       partner.deck = restricted ? filteredDeck(common, partner.preferences, {}, partner.filters)
@@ -342,7 +435,12 @@ async function api(request, response, url) {
     }
     person.deck = restricted ? filteredDeck(common, person.preferences, partner, filters)
       : [...personalDeck(room.deck, person.preferences)];
+    }
+  } else if(action==='finish'){
+    if(!room.continuous || room.stop || !setupComplete(room) || room.players.some(p=>Object.keys(p.votes).length<3)) fail(409,'Everyone needs three swipes first.');
+    checkPrediction(room,true);
   } else if (action === 'vote') {
+    if(room.stop) fail(409,'Recommendations are ready.');
     if (!setupComplete(room)) fail(409, 'Both players must confirm their preferences before swiping.');
     const next = (person.deck || room.deck).find(id => !person.votes[id]);
     if (!next || input.movieId !== next || !['like', 'pass', 'watched'].includes(input.vote)) fail(409, 'This card has already been rated or is invalid.');
@@ -350,17 +448,19 @@ async function api(request, response, url) {
     person.votes[next] = input.vote;
     room.swipingStarted = true;
     const position = Object.keys(person.votes).length;
-    if (person.adaptive && position < person.deck.length && position % 2 === 0) {
-      const shared = person.deck.filter((_, i) => i % 2 === 1);
+    if (person.adaptive && position < Math.min(12,person.deck.length) && position % 2 === 0) {
+      const shared = person.deck.filter((_, i) => i > position);
       const restricted = room.players.some(p => p.filters?.languages.length || p.filters?.cinemas.length);
-      const pool = restricted || room.capacity ? movies.filter(movie => !room.reserve?.includes(movie.id) && room.players.every(p => accepts(movie, p.filters))) : undefined;
+      const pool = restricted || room.capacity || room.continuous ? movies.filter(movie => !room.reserve?.includes(movie.id) && room.players.every(p => accepts(movie, p.filters))) : undefined;
       const discovery = nextDiscovery(person.votes, person.preferences, shared, pool);
       if (discovery) person.deck[position] = discovery.id;
     }
     resultCache.delete(room);
     room.selected = null;
     delete room.feedback;
+    checkPrediction(room);
   } else if (action === 'undo') {
+    delete room.stop;
     const previous = Object.keys(person.votes).at(-1);
     if (previous) {
       room.swipingStarted = true;
@@ -416,7 +516,7 @@ const server = http.createServer(async (request, response) => {
     const file = path.resolve(publicDirectory, '.' + decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname));
     if (!file.startsWith(publicDirectory + path.sep)) fail(403, 'Forbidden.');
     const content = await readFile(file);
-    response.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream' });
+    response.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream', 'Cache-Control':'no-cache' });
     response.end(content);
   } catch (error) {
     if (!error.status && error.code !== 'ENOENT') console.error(error);

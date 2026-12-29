@@ -36,6 +36,24 @@ The last row improves member likes by 5.82 percentage points over the first. The
 
 Implemented locally. The sign-in shortcut starts the server and the desktop shortcut opens or starts it. Both returned the MovieMatch homepage using one listener in a manual shortcut test. A new Windows sign-in remains untested.
 
+## Room access follow-up
+
+Explicit pair and group creation now confirms the new code before preferences. Join with code has a separate form. Implemented the shared Rooms menu and inline errors. Verified pair and group transitions in separate Chrome contexts against one temporary server. Physical device and firewall testing remains open.
+
+## Live catalogue and swiping
+
+Added 75 recent titles, poster lookup and adaptive stopping. The threshold is uncalibrated. The fixed historical audit does not measure the new experience.
+
+## Multilingual discovery
+
+Implemented the multilingual supplement, language rotation and simplified confirmation. Bollywood coverage rose from 346 to 3,400 titles. The catalogue is a snapshot. Genre features remain part of the model and historical experiments.
+
+## Concurrent swiping
+
+Implemented independent swipe pacing and shared queue extensions. Two isolated Chrome sessions advanced concurrently beyond the initial batch.
+
+Completed legacy room migration and verified the visible swipe status in Chrome.
+
 ## Next decisions
 
 - **Planned by the user** — Pause feature work, study the code and test with a few people. Capture group size, language constraints, chosen rank, voluntary feedback, decision time and usability problems. Check repeat nights with the same people.

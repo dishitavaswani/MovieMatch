@@ -149,6 +149,10 @@ test('group rooms enforce capacity, shared confirmation, five picks and private 
         state=await api(path+'/vote',p.token,{movieId,vote:'pass'});
       }
     }
+    assert.equal(state.ready,false);
+    assert.ok(state.deck.length>12);
+    assert.equal(new Set(state.deck).size,state.deck.length);
+    state=await api(path+'/finish',host.token,{});
     assert.equal(state.results.length,5);
     assert.equal(new Set(state.results.map(r=>r.id)).size,5);
     if(capacity===10) assert.ok(state.results.every(r=>movies.find(m=>m.id===r.id).language==='hi'));
@@ -295,4 +299,54 @@ test('blended group ranking ignores withheld ratings and handles unknown movies'
   assert.deepEqual(picks,rank(5));
   assert.equal(picks.length,5);
   assert.ok(picks.every(([,ps])=>ps.every(p=>p>=0 && p<=1)));
+});
+
+test('new pair rooms include recent posters and freeze on a mutual pick after three swipes each',async t=>{
+  const api=await testApi(t);
+  const host=await api('',null,{},201);
+  const path='/'+host.state.code;
+  const guest=await api(path+'/join',null,{});
+  for(const p of [host,guest]) await api(path+'/preferences',p.token,{genres:[]});
+  let state;
+  for(const p of [host,guest]){
+    state=await api(path,p.token);
+    assert.ok(movies.some(m=>m.id===state.deck[1] && m.released && m.poster));
+    const opening=state.deck.map(id=>movies.find(m=>m.id===id));
+    assert.equal(opening[0].cinema,'Bollywood');
+    assert.ok(new Set(opening.map(m=>m.language).filter(Boolean)).size>=5);
+    assert.equal(new Set(state.deck).size,12);
+    for(let i=0;i<3;i++){
+      assert.equal(state.ready,false);
+      state=await api(path+'/vote',p.token,{movieId:state.deck[i],vote:i===1?'like':'pass'});
+    }
+  }
+  assert.equal(state.stop,'match');
+  assert.equal(state.results.matches.length,1);
+  assert.equal((await api(path,host.token)).ready,true);
+  await api(path+'/vote',guest.token,{movieId:state.deck[3],vote:'like'},409);
+});
+
+test('two seats swipe concurrently and refill without waiting for the slower seat',async t=>{
+  const api=await testApi(t);
+  const host=await api('',null,{},201);
+  const path='/'+host.state.code;
+  const guest=await api(path+'/join',null,{});
+  for(const seat of [host,guest]) await api(path+'/preferences',seat.token,{genres:[],cinemas:['Bollywood']});
+  const read=seat=>api(path,seat.token);
+  const swipe=(seat,s)=>api(path+'/vote',seat.token,{movieId:s.deck.find(id=>!s.votes[id]),vote:'pass'});
+  let fast=await read(host);
+  const first=(await read(guest)).deck[0];
+  for(let i=0;i<24;i++) fast=await swipe(host,fast);
+  const slow=await read(guest);
+  assert.equal(slow.deck[0],first);
+  assert.deepEqual(slow.counts,[24,0]);
+  assert.ok(fast.deck.length>24);
+  await Promise.all([swipe(host,fast),swipe(guest,slow)]);
+  for(const seat of [host,guest]){
+    const s=await read(seat);
+    assert.deepEqual(s.counts,[25,1]);
+    assert.equal(s.ready,false);
+    assert.equal(new Set(s.deck).size,s.deck.length);
+    assert.ok(s.deck.every(id=>movies.find(m=>m.id===id).cinema==='Bollywood'));
+  }
 });

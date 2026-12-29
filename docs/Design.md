@@ -14,9 +14,11 @@ The current design is implemented in [styles.css](../public/styles.css), [index.
 | `--accent` | #ff816e | Coral actions, emphasis and focus |
 | `--mint` | #8ce0bc | Shared selections and positive emphasis |
 
-The page uses a radial background and a 320 px minimum body width. DM Sans is the body face. Outfit serves headings and the brand. Google Fonts supplies both with Segoe UI and sans-serif fallbacks. `art(movie)` sets positions in the local [cinema artwork grid](../public/assets/cinema-grid.png). A supplied poster overlays the fallback and removes itself on load failure. Only 495 of 10,214 loaded records had poster URLs during inspection. Network access affects fonts and remote posters.
+The page uses a radial background and a 320 px minimum body width. DM Sans is the body face. Outfit serves headings and the brand. Google Fonts supplies both with Segoe UI and sans-serif fallbacks. `art(movie)` sets positions in the local [cinema artwork grid](../public/assets/cinema-grid.png). A supplied poster overlays the fallback and removes itself on load failure. The expanded catalogue includes MetaHub URLs for films without existing artwork. New swipe sessions offer early results and explain the stopping reason. Network access affects fonts and remote posters.
 
 ## Screens and states
+
+The Rooms button stays accessible in pair and group headers. Pair setup also exposes Create room, Join with code, group creation and the current code. On narrow screens the pair brand collapses to its symbol. Room errors appear inside the dialog so participants can correct a code without losing the form.
 
 | Screen and code | Behavior |
 | --- | --- |
@@ -27,13 +29,19 @@ The page uses a radial background and a 320 px minimum body width. DM Sans is th
 | Results | `matches` and `resultCard` distinguish mutual pair choices from inferred suggestions. `groupPicks` shows ranked group cards with strategy context. A match percentage describes ranking. Use the subsequent star panel for observed satisfaction. |
 | Rating | `ratingPanel` and group controls collect 1–5 stars. Show submitted and waiting states before revealing completed ratings. A completed group can continue to another night. |
 
+Pair and group forms ask only about language and industry. Confirm & swipe waits for everyone. Genre tags remain on cards for context.
+
 ## Preference state language
 
 - **Own only** — Normal checked input. Empty categories permit broad choices.
 - **Another participant only** — `partner-choice` uses blue #192e48 with #82baff border. Pair markers identify the partner.
 - **Shared** — `shared-choice` uses green #19382e with mint border. In groups this means the viewer and at least one other person checked the option. Read the count against capacity to establish unanimity.
 - **Changed** — Pair revision details use `.changed` in #ffdb8d. Compare against the saved baseline so restoring the original selection clears the difference.
-- **Conflict** — Explain how many films remain. Pairs need 12 and groups 17. Group setup also validates the individual's own pool and four-genre limit. A similar taste badge alone cannot guarantee sufficient titles.
+- **Conflict** — Explain how many films remain. Pairs need 12 and groups 17. Group setup also validates the individual's own pool. A similar taste badge alone cannot guarantee sufficient titles.
+
+Swipe counters show individual activity without a fixed denominator. Polling defers background redraws during a drag unless results are ready.
+
+The mint Unlimited swipes strip explains separate-device play, shows swipe counts during discovery and offers Share room. Legacy results offer room switching.
 
 ## Layout and input
 

@@ -1,0 +1,875 @@
+[
+  {
+    "id": "tt18270542",
+    "title": "Ray Gunn",
+    "year": 2026,
+    "released": "2026-12-18",
+    "genres": [
+      "Animation",
+      "Action",
+      "Adventure"
+    ],
+    "tmdbId": 940009
+  },
+  {
+    "id": "tt45368240",
+    "title": "You Can See Everything",
+    "year": 2026,
+    "released": "2026-10-16",
+    "genres": [
+      "Documentary",
+      "Biography"
+    ],
+    "tmdbId": 1765072
+  },
+  {
+    "id": "tt11995650",
+    "title": "I Play Rocky",
+    "year": 2026,
+    "released": "2026-11-20",
+    "genres": [
+      "Biography",
+      "Drama"
+    ],
+    "tmdbId": 1286656
+  },
+  {
+    "id": "tt33764258",
+    "title": "The Odyssey",
+    "year": 2026,
+    "released": "2026-07-17",
+    "genres": [
+      "Action",
+      "Adventure",
+      "Drama"
+    ],
+    "tmdbId": 1368337
+  },
+  {
+    "id": "tt22084616",
+    "title": "Spider-Man: Brand New Day",
+    "year": 2026,
+    "released": "2026-07-31",
+    "genres": [
+      "Action",
+      "Adventure"
+    ],
+    "tmdbId": 969681
+  },
+  {
+    "id": "tt34385689",
+    "title": "Paper Tiger",
+    "year": 2026,
+    "released": "2026-11-20",
+    "genres": [
+      "Crime",
+      "Drama",
+      "Thriller"
+    ],
+    "tmdbId": 1381273
+  },
+  {
+    "id": "tt34890576",
+    "title": "Clayface",
+    "year": 2026,
+    "released": "2026-10-23",
+    "genres": [
+      "Horror",
+      "Sci-Fi",
+      "Thriller"
+    ],
+    "tmdbId": 1400940
+  },
+  {
+    "id": "tt2056785",
+    "title": "Wildwood",
+    "year": 2026,
+    "released": "2026-10-23",
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Fantasy"
+    ],
+    "tmdbId": 791523
+  },
+  {
+    "id": "tt36482679",
+    "title": "The Only Living Pickpocket in New York",
+    "year": 2026,
+    "released": "2026-01-27",
+    "genres": [
+      "Crime",
+      "Sci-Fi",
+      "Thriller"
+    ],
+    "tmdbId": 1458099
+  },
+  {
+    "id": "tt37287335",
+    "title": "Obsession",
+    "year": 2026,
+    "released": "2026-05-15",
+    "genres": [
+      "Horror",
+      "Thriller"
+    ],
+    "tmdbId": 1339713
+  },
+  {
+    "id": "tt12042730",
+    "title": "Project Hail Mary",
+    "year": 2026,
+    "released": "2026-03-20",
+    "genres": [
+      "Adventure",
+      "Comedy",
+      "Sci-Fi"
+    ],
+    "tmdbId": 687163
+  },
+  {
+    "id": "tt36408401",
+    "title": "The Further Mis-Adventures of Cliff Booth",
+    "year": 2026,
+    "released": "2026-12-23",
+    "genres": [
+      "Action",
+      "Comedy",
+      "Crime"
+    ],
+    "tmdbId": 1457866
+  },
+  {
+    "id": "tt35538033",
+    "title": "Resident Evil",
+    "year": 2026,
+    "released": "2026-09-18",
+    "genres": [
+      "Action",
+      "Horror",
+      "Sci-Fi"
+    ],
+    "tmdbId": 1423191
+  },
+  {
+    "id": "tt21285562",
+    "title": "The Dog Stars",
+    "year": 2026,
+    "released": "2026-08-28",
+    "genres": [
+      "Action",
+      "Sci-Fi",
+      "Thriller"
+    ],
+    "tmdbId": 1384216
+  },
+  {
+    "id": "tt14173636",
+    "title": "The Invite",
+    "year": 2026,
+    "released": "2026-07-10",
+    "genres": [
+      "Comedy",
+      "Drama",
+      "Romance"
+    ],
+    "tmdbId": 950028
+  },
+  {
+    "id": "tt7526136",
+    "title": "Heart of the Beast",
+    "year": 2026,
+    "released": "2026-09-25",
+    "genres": [
+      "Action",
+      "Adventure",
+      "Drama"
+    ],
+    "tmdbId": 1263337
+  },
+  {
+    "id": "tt35866986",
+    "title": "How to Rob a Bank",
+    "year": 2026,
+    "released": "2026-09-04",
+    "genres": [
+      "Action",
+      "Crime",
+      "Thriller"
+    ],
+    "tmdbId": 1437511
+  },
+  {
+    "id": "tt35511966",
+    "title": "La bola negra",
+    "year": 2026,
+    "released": "2026-12-02",
+    "genres": [
+      "Drama",
+      "History",
+      "Musical"
+    ],
+    "tmdbId": 1422041
+  },
+  {
+    "id": "tt34374553",
+    "title": "Victorian Psycho",
+    "year": 2026,
+    "released": "2026-11-13",
+    "genres": [
+      "Horror",
+      "Thriller"
+    ],
+    "tmdbId": 1379486
+  },
+  {
+    "id": "tt21357150",
+    "title": "Avengers: Doomsday",
+    "year": 2026,
+    "released": "2026-12-18",
+    "genres": [
+      "Action",
+      "Adventure",
+      "Sci-Fi"
+    ],
+    "tmdbId": 1003596
+  },
+  {
+    "id": "tt38807532",
+    "title": "Batman Knightfall Part 2: Knightquest",
+    "year": 2026,
+    "released": "2026-12-15",
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Crime"
+    ],
+    "tmdbId": 1389765
+  },
+  {
+    "id": "tt31378509",
+    "title": "Dune: Part Three",
+    "year": 2026,
+    "released": "2026-12-18",
+    "genres": [
+      "Action",
+      "Adventure",
+      "Drama"
+    ],
+    "tmdbId": 1170608
+  },
+  {
+    "id": "tt37593192",
+    "title": "Bad Day",
+    "year": 2026,
+    "released": "2026-12-11",
+    "genres": [
+      "Action",
+      "Comedy"
+    ],
+    "tmdbId": 1515392
+  },
+  {
+    "id": "tt36415529",
+    "title": "Behemoth!",
+    "year": 2026,
+    "released": "2026-12-04",
+    "genres": [
+      "Drama",
+      "Music"
+    ],
+    "tmdbId": 1452168
+  },
+  {
+    "id": "tt16995302",
+    "title": "The Man with the Bag",
+    "year": 2026,
+    "released": "2026-12-02",
+    "genres": [
+      "Action",
+      "Comedy",
+      "Crime"
+    ],
+    "tmdbId": 1137888
+  },
+  {
+    "id": "tt32432428",
+    "title": "Violent Night 2",
+    "year": 2026,
+    "released": "2026-12-04",
+    "genres": [
+      "Action",
+      "Comedy"
+    ],
+    "tmdbId": 1078446
+  },
+  {
+    "id": "tt39126701",
+    "title": "Holiday Ever After: A Disney World Wish Come True",
+    "year": 2026,
+    "released": "2026-11-28",
+    "genres": [
+      "Comedy",
+      "Family",
+      "Romance"
+    ],
+    "tmdbId": 1594516
+  },
+  {
+    "id": "tt37267166",
+    "title": "The Hunchback, Soul of Paris",
+    "year": 2026,
+    "released": "2026-11-27",
+    "genres": [
+      "Drama"
+    ],
+    "tmdbId": 1480665
+  },
+  {
+    "id": "tt38077943",
+    "title": "Hexed",
+    "year": 2026,
+    "released": "2026-11-25",
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Comedy"
+    ],
+    "tmdbId": 1538497
+  },
+  {
+    "id": "tt17055444",
+    "title": "Hershey",
+    "year": 2026,
+    "released": "2026-11-26",
+    "genres": [
+      "Biography",
+      "Drama",
+      "Family"
+    ],
+    "tmdbId": 1461490
+  },
+  {
+    "id": "tt32213169",
+    "title": "Way of the Warrior Kid",
+    "year": 2026,
+    "released": "2026-11-25",
+    "genres": [
+      "Action",
+      "Adventure",
+      "Comedy"
+    ],
+    "tmdbId": 1280115
+  },
+  {
+    "id": "tt34966140",
+    "title": "Focker-In-Law",
+    "year": 2026,
+    "released": "2026-11-25",
+    "genres": [
+      "Comedy"
+    ],
+    "tmdbId": 1400336
+  },
+  {
+    "id": "tt14413964",
+    "title": "Steps",
+    "year": 2026,
+    "released": "2026-11-20",
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Comedy"
+    ],
+    "tmdbId": 1595124
+  },
+  {
+    "id": "tt32558705",
+    "title": "The Hunger Games: Sunrise on the Reaping",
+    "year": 2026,
+    "released": "2026-11-20",
+    "genres": [
+      "Action",
+      "Adventure",
+      "Fantasy"
+    ],
+    "tmdbId": 1300968
+  },
+  {
+    "id": "tt24818230",
+    "title": "Madden",
+    "year": 2026,
+    "released": "2026-11-26",
+    "genres": [
+      "Biography",
+      "Comedy",
+      "Drama"
+    ],
+    "tmdbId": 1131943
+  },
+  {
+    "id": "tt46076002",
+    "title": "The Nights Before Christmas",
+    "year": 2026,
+    "released": "2026-11-14",
+    "genres": [
+      "Romance"
+    ],
+    "tmdbId": 1773345
+  },
+  {
+    "id": "tt38213251",
+    "title": "Heartland",
+    "year": 2026,
+    "released": "2026-11-13",
+    "genres": [
+      "Mystery",
+      "Thriller"
+    ],
+    "tmdbId": 1543469
+  },
+  {
+    "id": "tt37675123",
+    "title": "Allen",
+    "year": 2026,
+    "released": "2026-11-12",
+    "genres": [
+      "Adventure",
+      "Drama",
+      "Family"
+    ],
+    "tmdbId": 1518204
+  },
+  {
+    "id": "tt39316936",
+    "title": "Clashing Through the Snow",
+    "year": 2026,
+    "released": "2026-11-25",
+    "genres": [
+      "Comedy",
+      "Romance"
+    ],
+    "tmdbId": 1611767
+  },
+  {
+    "id": "tt38773219",
+    "title": "Ebenezer",
+    "year": 2026,
+    "released": "2026-11-13",
+    "genres": [
+      "Adventure",
+      "Comedy",
+      "Drama"
+    ],
+    "tmdbId": 1567605
+  },
+  {
+    "id": "tt15095848",
+    "title": "Being Heumann",
+    "year": 2026,
+    "released": "2026-11-13",
+    "genres": [
+      "Biography",
+      "Drama",
+      "History"
+    ],
+    "tmdbId": 1050981
+  },
+  {
+    "id": "tt10098420",
+    "title": "Drummer Boy",
+    "year": 2026,
+    "released": "2026-11-06",
+    "genres": [
+      "Action",
+      "Family",
+      "Musical"
+    ],
+    "tmdbId": 1697911
+  },
+  {
+    "id": "tt40210362",
+    "title": "The Last Temptation of Becky",
+    "year": 2026,
+    "released": "2026-11-04",
+    "genres": [
+      "Action",
+      "Comedy",
+      "Horror"
+    ],
+    "tmdbId": 1642568
+  },
+  {
+    "id": "tt38058097",
+    "title": "Club Kid",
+    "year": 2026,
+    "released": "2026-11-04",
+    "genres": [
+      "Comedy",
+      "Drama"
+    ],
+    "tmdbId": 1585239
+  },
+  {
+    "id": "tt27165187",
+    "title": "The End of Oak Street",
+    "year": 2026,
+    "released": "2026-08-14",
+    "genres": [
+      "Action",
+      "Adventure",
+      "Mystery"
+    ],
+    "tmdbId": 1101383
+  },
+  {
+    "id": "tt27369017",
+    "title": "Hope",
+    "year": 2026,
+    "released": "2026-09-09",
+    "genres": [
+      "Action",
+      "Drama",
+      "Horror"
+    ],
+    "tmdbId": 1058424
+  },
+  {
+    "id": "tt1756855",
+    "title": "Coyote vs. Acme",
+    "year": 2026,
+    "released": "2026-08-28",
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Comedy"
+    ],
+    "tmdbId": 1204680
+  },
+  {
+    "id": "tt32261958",
+    "title": "Verity",
+    "year": 2026,
+    "released": "2026-10-02",
+    "genres": [
+      "Crime",
+      "Drama",
+      "Mystery"
+    ],
+    "tmdbId": 1283515
+  },
+  {
+    "id": "tt26657236",
+    "title": "Backrooms",
+    "year": 2026,
+    "released": "2026-05-29",
+    "genres": [
+      "Horror",
+      "Sci-Fi",
+      "Thriller"
+    ],
+    "tmdbId": 1083381
+  },
+  {
+    "id": "tt15047880",
+    "title": "Disclosure Day",
+    "year": 2026,
+    "released": "2026-06-12",
+    "genres": [
+      "Action",
+      "Mystery",
+      "Sci-Fi"
+    ],
+    "tmdbId": 1275779
+  },
+  {
+    "id": "tt29611136",
+    "title": "Wicker",
+    "year": 2026,
+    "released": "2026-10-30",
+    "genres": [
+      "Comedy",
+      "Drama",
+      "Fantasy"
+    ],
+    "tmdbId": 1195803
+  },
+  {
+    "id": "tt34206385",
+    "title": "Primetime",
+    "year": 2026,
+    "released": "2026-09-25",
+    "genres": [
+      "Biography",
+      "Crime",
+      "Drama"
+    ],
+    "tmdbId": 1375441
+  },
+  {
+    "id": "tt35410859",
+    "title": "Fjord",
+    "year": 2026,
+    "released": "2026-10-23",
+    "genres": [
+      "Drama",
+      "Thriller"
+    ],
+    "tmdbId": 1401459
+  },
+  {
+    "id": "tt9213874",
+    "title": "Breeder",
+    "year": 2026,
+    "released": "2026-06-06",
+    "genres": [
+      "Horror",
+      "Thriller"
+    ],
+    "tmdbId": 1496696
+  },
+  {
+    "id": "tt32393988",
+    "title": "Insidious: Out of the Further",
+    "year": 2026,
+    "released": "2026-08-21",
+    "genres": [
+      "Horror",
+      "Mystery",
+      "Thriller"
+    ],
+    "tmdbId": 1291595
+  },
+  {
+    "id": "tt31349844",
+    "title": "Runner",
+    "year": 2026,
+    "released": "2026-09-11",
+    "genres": [
+      "Action",
+      "Comedy",
+      "Thriller"
+    ],
+    "tmdbId": 1377237
+  },
+  {
+    "id": "tt32357218",
+    "title": "Shelter",
+    "year": 2026,
+    "released": "2026-01-30",
+    "genres": [
+      "Action",
+      "Thriller"
+    ],
+    "tmdbId": 1290821
+  },
+  {
+    "id": "tt33071426",
+    "title": "The Drama",
+    "year": 2026,
+    "released": "2026-04-03",
+    "genres": [
+      "Comedy",
+      "Drama",
+      "Romance"
+    ],
+    "tmdbId": 1325734
+  },
+  {
+    "id": "tt13609648",
+    "title": "Sense and Sensibility",
+    "year": 2026,
+    "released": "2026-10-16",
+    "genres": [
+      "Drama",
+      "Romance"
+    ],
+    "tmdbId": 1503762
+  },
+  {
+    "id": "tt34379051",
+    "title": "By Any Means",
+    "year": 2026,
+    "released": "2026-09-04",
+    "genres": [
+      "Action",
+      "Crime",
+      "Thriller"
+    ],
+    "tmdbId": 1380417
+  },
+  {
+    "id": "tt32547691",
+    "title": "Pressure",
+    "year": 2026,
+    "released": "2026-05-29",
+    "genres": [
+      "Drama",
+      "History",
+      "Thriller"
+    ],
+    "tmdbId": 1318413
+  },
+  {
+    "id": "tt28535715",
+    "title": "Whalefall",
+    "year": 2026,
+    "released": "2026-10-15",
+    "genres": [
+      "Adventure",
+      "Drama",
+      "Horror"
+    ],
+    "tmdbId": 1255833
+  },
+  {
+    "id": "tt11378946",
+    "title": "Michael",
+    "year": 2026,
+    "released": "2026-04-24",
+    "genres": [
+      "Biography",
+      "Drama",
+      "History"
+    ],
+    "tmdbId": 936075
+  },
+  {
+    "id": "tt37803364",
+    "title": "Possible Love",
+    "year": 2026,
+    "released": "2026-11-06",
+    "genres": [
+      "Drama",
+      "Romance"
+    ],
+    "tmdbId": 1483525
+  },
+  {
+    "id": "tt37853455",
+    "title": "One Night Only",
+    "year": 2026,
+    "released": "2026-08-07",
+    "genres": [
+      "Comedy",
+      "Romance"
+    ],
+    "tmdbId": 1433367
+  },
+  {
+    "id": "tt33095251",
+    "title": "Tony",
+    "year": 2026,
+    "released": "2026-08-21",
+    "genres": [
+      "Biography",
+      "Comedy",
+      "Drama"
+    ],
+    "tmdbId": 1329016
+  },
+  {
+    "id": "tt35298123",
+    "title": "Teenage Sex and Death at Camp Miasma",
+    "year": 2026,
+    "released": "2026-08-07",
+    "genres": [
+      "Comedy",
+      "Horror",
+      "Romance"
+    ],
+    "tmdbId": 1240889
+  },
+  {
+    "id": "tt35856037",
+    "title": "Your Mother Your Mother Your Mother",
+    "year": 2026,
+    "released": "2026-09-25",
+    "genres": [
+      "Action",
+      "Crime",
+      "Drama"
+    ],
+    "tmdbId": 1437396
+  },
+  {
+    "id": "tt33296751",
+    "title": "Tuner",
+    "year": 2026,
+    "released": "2026-05-29",
+    "genres": [
+      "Crime",
+      "Drama",
+      "Music"
+    ],
+    "tmdbId": 1340206
+  },
+  {
+    "id": "tt37510326",
+    "title": "The Social Reckoning",
+    "year": 2026,
+    "released": "2026-10-09",
+    "genres": [
+      "Biography",
+      "Drama"
+    ],
+    "tmdbId": 1281331
+  },
+  {
+    "id": "tt32565993",
+    "title": "The Sheep Detectives",
+    "year": 2026,
+    "released": "2026-05-08",
+    "genres": [
+      "Comedy",
+      "Family",
+      "Mystery"
+    ],
+    "tmdbId": 1301421
+  },
+  {
+    "id": "tt32333324",
+    "title": "Batman: Knightfall - Part 1: Knightfall",
+    "year": 2026,
+    "released": "2026-08-25",
+    "genres": [
+      "Animation",
+      "Action",
+      "Adventure"
+    ],
+    "tmdbId": 1560520
+  },
+  {
+    "id": "tt36834996",
+    "title": "All of a Sudden",
+    "year": 2026,
+    "released": "2026-06-19",
+    "genres": [
+      "Drama"
+    ],
+    "tmdbId": 1476614
+  },
+  {
+    "id": "tt14371256",
+    "title": "Klara and the Sun",
+    "year": 2026,
+    "released": "2026-10-23",
+    "genres": [
+      "Drama",
+      "Sci-Fi"
+    ],
+    "tmdbId": 858035
+  },
+  {
+    "id": "tt27681354",
+    "title": "In the Grey",
+    "year": 2026,
+    "released": "2026-05-15",
+    "genres": [
+      "Action",
+      "Crime",
+      "Thriller"
+    ],
+    "tmdbId": 1122573
+  }
+]
