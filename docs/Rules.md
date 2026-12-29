@@ -32,8 +32,37 @@ Serving and testing use bundled artifacts. Training and replay commands may repl
 
 ## Reporting discipline
 
+### Indian cinema experiment
+
+For the active comparison, append --active to each of the four replay commands for each of the three INDIA_SEED values below. Keep the prior taste JSON fixtures and run node scripts/active-report.js to check control agreement and regenerate the summary.
+
+For personalization, repeat the four india-replay commands below with the environment variable INDIA_SEED set to 731, 1729 and 4099 in turn. Run node scripts/taste-report.js to validate the original controls and compare size-specific and pooled results. Outputs use the taste- prefix. The original result files remain comparison fixtures.
+
+Keep both public Parquet files from [Letterboxd 140M](https://huggingface.co/datasets/titouann/letterboxd-140M-movies-ratings-2026) in ignored storage as `.data/films.parquet` and `.data/ratings.parquet` (the importer also accepts `.data/india-ratings.parquet` first). With the expanded replay artifacts prepared, run from the repository root
+
+```sh
+npm install --prefix .data/india-node @duckdb/node-api@2.0.1-r.2
+node scripts/india-data.js
+node scripts/india-replay.js 334 30
+node scripts/india-replay.js 334 30 --hindi
+```
+
+Arguments are the held-out history cutoff and simulated nights. Keep at least 24 opening ratings plus ten per night and ten fixed titles. Changing the cutoff changes training membership. Keep user-level extracts and local checkpoints ignored. Compare policies only within matched runs. No rating timestamps exist in this source.
+
+For the expanded-catalogue comparison run `npm run expanded` after preparing the original replay cache and retaining the 32M ZIP, ratings CSV and latest-small inputs. This regenerates the ID index, trains the replay supplement, checks the historical cohort and runs five evaluations. Keep the extended histories and link cache in ignored storage. Run `node scripts/expanded-report.js` for the report alone. Never mix vectors from the replay training split with live neural weights.
+
 - Keep later ratings out of model inputs. Track exclusions, split, candidate availability, feedback policy, group sizes, random draws and denominators. Hold the evaluation probe out of updates. Use only the simulated choice for learning.
 - Distinguish star RMSE, pair Precision@5, member like rate, unanimity and Brier score. A lower Brier score means less squared probability error. A one-point change from 55% to 56% is one percentage point.
 - For the [group audit](../scripts/groups.js), use 30 nights, five matched trajectories and choice probabilities 40/25/15/10/10 percent. Report chronological likes on nights 2–30. Worst-member and gap metrics use all 30. Use the fixed ten-title probe at 0, 10, 20 and 30 nights.
 - Compare policies on the same pools where possible. Disclose expanded pools. Perfect hindsight is conditional on the pool and choice probabilities. First-position diagnostics reuse existing histories. Paired intervals are approximate within each size. Participants recur across sizes.
 - **Known limits** — Simulated choices and inferred filters differ from real group decisions. Do not promote an experimental model solely on an aggregate score. Document trade-offs and unresolved issues in [Phases](Phases.md).
+
+To reproduce the shorter Indian comparisons and render the full report, follow the 30-night commands with
+
+```sh
+node scripts/india-replay.js 134 10
+node scripts/india-replay.js 134 10 --hindi
+node scripts/india-report.js india-334-30 hindi-334-30 india-134-10 hindi-134-10
+```
+
+Variable replay comparisons must preserve the 12-swipe active control, use identical evaluation panels and choice draws, and restrict adaptive decisions to training statistics and revealed responses. Report swipe cost alongside member likes, worst-member likes and the best-to-worst gap. Repeated reviewers across group sizes and seeds prevent treating pooled groups as independent samples.

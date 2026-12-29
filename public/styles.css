@@ -109,6 +109,10 @@ h1 em { font-style: normal; color: var(--accent); }
 .art::before { content: ''; position: absolute; left: 50%; top: 50%; height: 100%; min-width: 100%; aspect-ratio: 1; transform: translate(-50%, -50%); background-image: url('/assets/cinema-grid.png'); background-size: 400% 300%; background-position: var(--art-x) var(--art-y); }
 .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #121214; visibility: hidden; }
 .art img.complete { visibility: visible; }
+.poster-art::before { content:none; }
+.poster-art > span { position:absolute; inset:0; display:grid; justify-items:center; align-content:center; gap:14px; padding:8%; text-align:center; overflow-wrap:anywhere; background:linear-gradient(145deg,#422521,#181314); color:var(--text); font:24px/1.15 Georgia,serif; }
+.poster-art > span svg, .poster-art > span small { color:var(--accent); }
+.poster-art:has(img.complete) > span { display:none; }
 .movie-card .art { position: relative; height: clamp(300px, 49vh, 500px); }
 .card-top, .card-shade, .movie-kicker, .result-overlay { display: none; }
 .genre-badge, .year-badge { font-size: 11px; font-weight: 600; padding: 7px 11px; background: #16141bc7; border: 1px solid #c4b8b34a; border-radius: 7px; backdrop-filter: blur(8px); }
@@ -343,3 +347,59 @@ input { background: #161519; border: 1px solid #4a4049; color: var(--text); padd
 .swipe-status strong { color:var(--mint); font-size:16px; }
 .swipe-status span { overflow-wrap:anywhere; }
 .swipe-status .outline { color:var(--mint); border-color:#477862; padding:6px 12px; min-height:32px; }
+
+/* Screening room */
+:root { --bg:#151111; --panel:#211a19; --line:#443632; --accent:#ffba75; --text:#fff5e5; --muted:#b8aaa1; }
+body { background:radial-gradient(ellipse at left top,#391e1b,transparent 55rem),var(--bg); }
+.topbar { background:#171211; border-color:var(--line); }
+.brand-symbol { background:var(--accent); border-radius:7px; }
+h1, .card-content h2, .seeds legend, dialog h2, .result-card h3 {
+  font-family:Georgia,'Times New Roman',serif; font-weight:400; letter-spacing:-.035em;
+}
+h1 em { font-style:italic; }
+.eyebrow { color:var(--accent); overflow-wrap:anywhere; }
+.panel, .setup .seeds, dialog, .movie-card, .result-card { background:var(--panel); border-color:var(--line); border-radius:10px; }
+.panel h2, .seeds legend { font-size:23px; }
+.card-content h2 { text-shadow:none; }
+.outline { background:transparent; border-color:#69524b; }
+.outline:hover, .invite-button, .choices label:has(:checked) { background:#39271d; }
+.primary:hover { background:#ffd3a8; }
+.primary, .outline, .seeds .choices label { min-height:44px; border-radius:7px; }
+.seeds .choices label { border-color:#614f47; font-size:14px; }
+.seeds .choices label:has(:focus-visible) { outline:2px solid var(--accent); outline-offset:3px; }
+.seeds fieldset + fieldset { border-top:1px solid var(--line); padding-top:10px; }
+.seeds fieldset + fieldset legend { padding-right:15px; }
+.swipe-status { background:#211917; border-color:var(--line); }
+.screening { max-width:1230px; display:grid; grid-template-columns: minmax(290px, 36%) minmax(0,1fr); gap:6%; align-items:start; }
+.screening .intro { position:sticky; top:24px; margin:0; }
+.screening .intro > div { width:100%; }
+.screening h1 { font-size:clamp(48px,5.2vw,76px); line-height:1; margin:16px 0; }
+.screening .intro p { font-size:16px; color:#d0bfb5; }
+.filmstrip { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin:0 0 30px; padding:10px 0; border-block:2px dashed #8c6b54; }
+.filmstrip .art { position:relative; aspect-ratio:1.12; border-radius:2px; }
+.ticket { width:100%; display:flex; align-items:center; justify-content:space-between; background:#ffdfa8; color:#301e11; border:0; text-align:left; margin:24px 0 12px; padding:0 16px; border-radius:7px; }
+.ticket span:first-child { text-transform:uppercase; letter-spacing:.14em; font-size:11px; padding:13px 0; }
+.ticket strong { display:block; font: bold 22px monospace; letter-spacing:.12em; margin-top:4px; }
+.ticket span:last-child { display:flex; gap:6px; align-items:center; font-weight:700; border-left:1px dashed #926b42; padding:16px 0 16px 12px; }
+.ticket:hover { background:#fff0cd; }
+.room-tools { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.room-tools .text-button { grid-column:1/-1; justify-self:center; min-height:42px; }
+.confirm-bar { position:sticky; bottom:0; background:var(--panel); padding:12px 0; border-top:1px solid var(--line); }
+@media(max-height:760px) { .screening .intro { position:static; } }
+@media(max-width:850px) {
+  .screening { display:block; }
+  .screening .intro { position:static; margin-bottom:14px; }
+  .filmstrip { display:none; }
+  .screening h1 { font-size:clamp(34px,7vw,49px); margin:9px 0; }
+  .screening .intro p { font-size:14px; }
+  .ticket { margin-top:14px; }
+  .confirm-bar .primary { flex:1; }
+}
+@media(prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none !important; animation:none !important; } }
+.top-inner nav:has(button:disabled) { display:none; }
+@media(max-width:570px) {
+  .top-inner:has(button:disabled) .brand > span:last-child { display:inline; }
+  .ticket { padding-inline:12px; font-size:14px; }
+  .confirm-bar { gap:6px; }
+  .confirm-bar button { padding-inline:8px; font-size:12px; }
+}

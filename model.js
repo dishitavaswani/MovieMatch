@@ -29,6 +29,11 @@ function contentProfile(votes) {
 
 const neuralPath = new URL(process.env.MOVIEMATCH_NEURAL || './data/neural-v2.json', import.meta.url);
 const neural = existsSync(neuralPath) ? JSON.parse(readFileSync(neuralPath)) : null;
+if(['original','after'].includes(process.env.MM_COVERAGE)){
+  const extra=JSON.parse(readFileSync(new URL('./data/expanded-neural.json',import.meta.url)));
+  Object.assign(neural.items,extra.items);
+}
+const neuralIds=new Map(movies.map(m=>[m.id,m.movieLensId]));
 
 export const neuralRatings = neural?.used || 0;
 
@@ -44,7 +49,7 @@ export function neuralProfile(votes, fallback, fraction = 1) {
   let used = 0;
   for (const [id, vote] of Object.entries(votes)) {
     if (vote === 'watched') continue;
-    const item = neural.items[collaborativeFeatures.get(id)?.id];
+    const item = neural.items[neuralIds.get(id)];
     if (!item) continue;
     used++;
     const embedding = vote === 'like' ? item.input : item.pass;

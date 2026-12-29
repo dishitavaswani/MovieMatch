@@ -6,6 +6,14 @@ The project includes MovieLens-trained models, adaptive swiping, group fairness 
 
 ## Run locally
 
+See the [active preference learning comparison](data/active-report.md) for the offline experiment varying five swipe cards across three simulated orders.
+
+The [personalization replay](data/taste-report.md) compares Indian cinema models against local popularity over three simulated orders. It does not change live rankings.
+
+See the [Indian cinema and Hindi-only report](data/india-report.md) for simulated group results using Letterboxd ratings. These models are offline experiments.
+
+The [expanded MovieLens experiment](data/expanded-report.md) measures how adding neural vectors for newly linked titles affects matched group choices and individual predictions. The experiment is offline. See [reproduction instructions](docs/Rules.md).
+
 Install Node.js 20 or newer, then run from the project folder:
 
 ```sh
@@ -20,24 +28,40 @@ On the configured Windows account, MovieMatch starts quietly at sign-in. Double-
 
 To disable automatic startup, press Win+R, enter `shell:startup` and remove only the MovieMatch shortcut. Signing out stops the current session. The desktop shortcut still works independently. Shortcuts are local to this computer and depend on the project and Node paths. A fresh clone still uses `npm start`.
 
+### Share temporarily over the internet with Cloudflare
+
+Cloudflare Quick Tunnels can give your running local app a temporary public URL. This does not deploy MovieMatch: your computer remains the server, and both MovieMatch and the tunnel must stay running.
+
+1. Install [`cloudflared`](https://developers.cloudflare.com/tunnel/downloads/) if it is not already available in PowerShell. Quick Tunnels do not require a Cloudflare account or domain.
+2. Start MovieMatch with `npm start`, unless it is already running on port 3000.
+3. In a second PowerShell window, run:
+
+   ```powershell
+   cloudflared tunnel --url http://localhost:3000
+   ```
+
+4. Copy the `https://…trycloudflare.com` URL printed by Cloudflare and open it to create a room. Share the room invite link from that page with your friends; it will use the public tunnel hostname.
+
+The URL is temporary and changes when the tunnel is restarted. Stop the tunnel with Ctrl+C; stop MovieMatch separately if you started it in a terminal. Anyone who can reach the URL can open the app, so share it only with people you trust. To require email verification, use a current `cloudflared` version and add `--allowed-mail friend@example.com` to the tunnel command. Quick Tunnels are for testing and development, not reliable production hosting.
+
 ## Posters, recent films and live matching
 
 The multilingual supplement is built from the [TMDB v11 snapshot](https://huggingface.co/datasets/ada-datadruids/full_tmdb_movies_dataset). Save its CSV as .data/films.csv and run python scripts/world-films.py to rebuild data/world-films.json. Only the compact supplement is needed at runtime. The importer selects released non-adult features with posters, mixing high vote counts and later years within language quotas. This expands discovery without retraining the MovieLens network.
 
-The [Cinemeta feed](https://v3-cinemeta.strem.io/catalog/movie/top.json) supplies a local release snapshot. Run npm run refresh:movies and restart the server to refresh it. Previous IDs remain available for saved rooms. MovieLens links supply IMDb IDs for [MetaHub posters](https://images.metahub.space/). The browser requests external artwork and falls back to the local grid. Feed dates do not guarantee local availability. Unknown languages or industries cannot satisfy hard filters.
+The [Cinemeta feed](https://v3-cinemeta.strem.io/catalog/movie/top.json) supplies a local release snapshot. Run npm run refresh:movies and restart the server to refresh it. Previous IDs remain available for saved rooms. MovieLens links supply IMDb IDs for [MetaHub posters](https://images.metahub.space/). The browser requests external artwork and falls back to the movie title and year. Feed dates do not guarantee local availability. Unknown languages or industries cannot satisfy hard filters.
 
 For newly confirmed rooms, after three responses and at least one like per viewer, a mutual pair like or top score of 70/100 triggers results. This is a product heuristic. After three responses each, Show best picks now also works without likes. Participants on separate devices can swipe simultaneously. Whenever anyone reaches the end, up to eight eligible titles are appended to all decks without advancing anyone else. This continues until a decision or exhaustion. Historical replay metrics still use their original fixed inputs.
 
 ## Two-person movie night
 
-Open **Rooms** and select **Create room** or **New group** to get a code and invite link. Select **Join with code** to enter another host’s room. Enter a six-character code or paste an invite link on the same server. On a different device, open the host's invite link directly on the same Wi-Fi. Each local server has its own rooms.
+Open **Rooms** and select **Create room** or **New group** to get a code and invite link. Select **Join with code** to enter another host’s room. Enter a six-character code or paste an invite link on the same server. On a different device, open the host's invite link. Each MovieMatch server has its own rooms.
 
 1. Open your room and invite your partner using the room link or pass the device after confirming your preferences.
 2. Select languages and film industries. Both players confirm before the first swipe. The first deck has 12 cards. A match can end it early and extra rounds have no fixed count.
 3. When both people finish, open **Matches**. Shared likes are shown first, followed by movies predicted to suit both people.
 4. Choose a movie to make it tonight's pick.
 
-For two separate devices, run the server on one computer and use the invite link on the same Wi-Fi network. The host may need to allow Node.js through their local firewall. Public internet rooms would require hosting the server.
+For two separate devices on the same Wi-Fi, run the server on one computer and use its invite link. The host may need to allow Node.js through their local firewall. For temporary public internet access without deploying, use the Cloudflare Quick Tunnel instructions above.
 
 ## Ranking and content experiment
 
@@ -97,7 +121,7 @@ Dataset: [GroupLens MovieLens latest-small](https://grouplens.org/datasets/movie
 
 Citation: F. Maxwell Harper and Joseph A. Konstan. 2015. The MovieLens Datasets: History and Context. ACM Transactions on Interactive Intelligent Systems 5 (4). [DOI](https://doi.org/10.1145/2827872).
 
-MovieLens supplies titles, release years, genres, ratings, community tags and external IDs. For imported entries, the app uses illustrative artwork and links to their MovieLens pages. The existing curated titles retain their descriptions, runtimes and posters.
+MovieLens supplies titles, release years, genres, ratings, community tags and external IDs. For imported entries, the app uses posters or title cards and links to their MovieLens pages. The existing curated titles retain their descriptions, runtimes and posters.
 
 ## Verify
 
@@ -268,3 +292,31 @@ Raw MovieLens archives, extracted rating tables, training histories and local ro
 See the [matched replay and fairness results](data/audit-report.md). With the MovieLens 32M replay cache prepared, run `npm run train:cohort` to regenerate the frequent-viewer statistics and `npm run audit` for both experiments. Run `node scripts/audit-report.js` to reproduce the report from saved results alone.
 
 The optional **Nash + frequent-viewer ratings** group setting blends personal predictions with a smoothed movie prior. Nash with long-term tracking remains the default. Carrying four unselected movies into the next night is a simulation experiment for small pools.
+
+## Variable opening swipes (offline)
+
+Run these PowerShell commands with the Indian ratings and replay artifacts described above. The report checks the saved active controls before writing [the comparison](data/variable-report.md).
+
+```powershell
+foreach ($seed in 731,1729,4099) {
+  $env:INDIA_SEED = "$seed"
+  node scripts/india-replay.js 334 30 --variable
+  node scripts/india-replay.js 334 30 --hindi --variable
+  node scripts/india-replay.js 134 10 --variable
+  node scripts/india-replay.js 134 10 --hindi --variable
+}
+Remove-Item Env:INDIA_SEED
+node scripts/variable-report.js
+```
+
+## Film metadata replay
+
+Repeat the variable commands above replacing --variable with --rich, then run `node scripts/rich-report.js`. Requires the saved variable controls, local DuckDB installation from Indian data preparation, .data/films.parquet and .data/cinema.csv. [Results](data/rich-report.md) compare matching budgets.
+
+## Personalized feature attention (offline)
+
+Repeat the four variable replay commands for each seed with --feature-attention in place of --variable. Then run `node scripts/rich-report.js --feature-attention` to compare against saved --rich results at the same swipe budgets. See the [attention comparison](data/feature-attention-report.md). This mode uses the same local data dependencies as the film metadata experiment.
+
+## Poster maintenance
+
+[Poster audit](data/poster-report.md) covers the live catalog. Rebuild after refreshing films with `python scripts/audit-posters.py --check --write` from the project root using Node, Python 3, curl and the TMDB snapshot at .data/films.csv. The command contacts public image providers and reuses .data/posters-*.txt logs. Archive those logs outside .data before a fresh network check. Restart the server after rebuilding. Manual title matches live in data/poster-review.json.

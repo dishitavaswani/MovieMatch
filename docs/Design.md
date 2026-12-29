@@ -6,19 +6,19 @@ The current design is implemented in [styles.css](../public/styles.css), [index.
 
 | CSS token | Value | Role |
 | --- | --- | --- |
-| `--bg` | #121214 | Dark page base and browser theme |
-| `--panel` | #1b1b1f | Raised surfaces |
-| `--line` | #303034 | Dividers and borders |
-| `--text` | #f4f0ee | Primary copy |
-| `--muted` | #939098 | Secondary details |
-| `--accent` | #ff816e | Coral actions, emphasis and focus |
+| `--bg` | #151111 | Dark page base and browser theme |
+| `--panel` | #211a19 | Raised surfaces |
+| `--line` | #443632 | Dividers and borders |
+| `--text` | #fff5e5 | Primary copy |
+| `--muted` | #b8aaa1 | Secondary details |
+| `--accent` | #ffba75 | Amber actions, emphasis and focus |
 | `--mint` | #8ce0bc | Shared selections and positive emphasis |
 
-The page uses a radial background and a 320 px minimum body width. DM Sans is the body face. Outfit serves headings and the brand. Google Fonts supplies both with Segoe UI and sans-serif fallbacks. `art(movie)` sets positions in the local [cinema artwork grid](../public/assets/cinema-grid.png). A supplied poster overlays the fallback and removes itself on load failure. The expanded catalogue includes MetaHub URLs for films without existing artwork. New swipe sessions offer early results and explain the stopping reason. Network access affects fonts and remote posters.
+The page uses a radial background and a 320 px minimum body width. DM Sans is the body face. Outfit serves the brand and secondary headings. Georgia serves main headings and movie titles. Google Fonts supplies both with Segoe UI and sans-serif fallbacks. `art(movie)` reserves the setup filmstrip for the local [cinema artwork grid](../public/assets/cinema-grid.png). Movie cards show the actual title and year while loading or if the poster fails. The expanded catalogue includes MetaHub URLs for films without existing artwork. New swipe sessions offer early results and explain the stopping reason. Network access affects fonts and remote posters.
 
 ## Screens and states
 
-The Rooms button stays accessible in pair and group headers. Pair setup also exposes Create room, Join with code, group creation and the current code. On narrow screens the pair brand collapses to its symbol. Room errors appear inside the dialog so participants can correct a code without losing the form.
+The Rooms button stays accessible in pair and group headers. Pair setup also exposes Create room, Join with code, group creation and the current code. On narrow screens the pair brand collapses to its symbol after setup. Room errors appear inside the dialog so participants can correct a code without losing the form.
 
 | Screen and code | Behavior |
 | --- | --- |
@@ -51,3 +51,9 @@ Native buttons, inputs and the labelled dialog support keyboard use. Focus-visib
 
 **Incomplete verification** — No accessibility conformance or mobile-device coverage is established by the Node suite. During the planned pilot check long names, counts such as 10/10, fallback art, focus after polling, contrast of secondary text, scrolling on small displays and handoff between players. Record observed failures separately from suggested improvements.
 Swipe and result cards contain the entire poster against a dark background. Titles, metadata and result badges sit below the artwork. Genre and year appear in the metadata.
+
+## Screening room refresh
+
+Georgia headlines and warm dark panels carry through setup, discovery, dialogs and results. Pair setup uses a filmstrip, ticket-shaped sharing button and separate create, join and group actions. It stacks below 851px and hides the decorative frames. Disabled navigation and the unlimited strip are hidden during pair setup. Confirm stays sticky in the form. Reduced motion disables transitions and animations. Shared choices remain mint and partner choices blue.
+
+Movie cards retry distinct sources for the same ID using public/posters.js. The title and year remain visible until an image loads or after all sources fail. Non-portrait art retains its original proportions.

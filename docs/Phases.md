@@ -40,6 +40,8 @@ Implemented locally. The sign-in shortcut starts the server and the desktop shor
 
 Explicit pair and group creation now confirms the new code before preferences. Join with code has a separate form. Implemented the shared Rooms menu and inline errors. Verified pair and group transitions in separate Chrome contexts against one temporary server. Physical device and firewall testing remains open.
 
+Added a Cloudflare Quick Tunnel runbook for temporary public access without deployment and updated invite copy to work across networks. The tunnel was not started; public-device testing remains open.
+
 ## Live catalogue and swiping
 
 Added 75 recent titles, poster lookup and adaptive stopping. The threshold is uncalibrated. The fixed historical audit does not measure the new experience.
@@ -56,7 +58,23 @@ Completed legacy room migration and verified the visible swipe status in Chrome.
 
 ## Next decisions
 
+**Active selection tested** — [Twelve matched runs](../data/active-report.md) reproduced all original controls. The initial 30-night improvements were inconsistent across seeds. No rollout.
+
+**Personalization replay completed** — See the [three-seed comparison](../data/taste-report.md). Resolve mixed group-level results and validate fairness with fresh real sessions before rollout.
+
+**Indian cinema experiment completed** — [Matched runs](../data/india-report.md) used separate Letterboxd fits for all Indian titles and Hindi alone. With 310 jointly rated movies required, sizes 3–7 and 3–6 respectively qualified. A separate 10-night sensitivity run covered all sizes. Confirm the small advantage over local popularity in real groups before considering rollout.
+
+**Expanded model experiment completed** — [Matched results](../data/expanded-report.md) show 6,220 extra neural items including 1,065 Bollywood films. The default group policy gained 0.013 percentage points on the same 702 expanded groups. Only 14 additional film slots appeared across 210,600 chronological candidates. No production model change was made.
+
 - **Planned by the user** — Pause feature work, study the code and test with a few people. Capture group size, language constraints, chosen rank, voluntary feedback, decision time and usability problems. Check repeat nights with the same people.
 - **Incomplete** — Real-world pilot outcomes, device coverage and measured long-term learning. No acceptance threshold has been agreed.
 - **Proposals only** — Compare more informative swipe selection with existing adaptive discovery, stronger online updates with current incremental profiles, and learned choice probabilities with fixed replay draws. Reassess after the pilot. No rollout is scheduled.
 Completed full-poster layouts on swipe and results cards, verified at 360 and 1100 px.
+Completed the [variable-length active replay](../data/variable-report.md) across three seeds, two cinema filters and two horizons. Adaptive stopping remains experimental.
+
+Completed the offline [film metadata experiment](../data/rich-report.md) and screening-room visual refresh. Setup inspected at 390 and 1250 pixels. Live recommendation changes and device testing remain separate.
+Repeated the 12 rich replay runs and added per-seed accuracy and fairness consistency checks to the metadata report.
+
+Completed offline viewer-specific neural weighting for four metadata fields. [All swipe budgets and three seeds](../data/feature-attention-report.md) compared with equal weights. Live rollout remains deferred.
+Corrected the Lagaan poster and replaced generic movie artwork with title and year placeholders.
+Completed the catalog-wide [poster audit](../data/poster-report.md) and browser retry handling. Manual visual review of every image remains outside the automated checks.

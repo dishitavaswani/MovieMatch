@@ -1,4 +1,5 @@
 import { fits, suggestions, highlightOverlap, preferenceChanges } from './preferences.js';
+import { nextPoster } from './posters.js';
 const app = document.querySelector('#app');
 const dialog = document.querySelector('#dialog');
 let state, catalog = new Map(), languages, cinemas, modelInfo, credentials, busy = false, view = 'discover', network = [], toastTimer;
@@ -159,8 +160,18 @@ async function switchPlayer(returning = true) {
   view = state.selected ? 'matches' : 'discover';
   update(await request(roomPath()));
 }
+// Image errors don't bubble. Capture them even when cards are replaced by polling.
+app.addEventListener('error', event => {
+  const img = event.target;
+  if (!img.matches?.('img[data-poster-id]')) return;
+  const replacement = nextPoster(catalog.get(img.dataset.posterId), img.src);
+  if (replacement) img.src = replacement;
+  else img.remove();
+}, true);
+
 function art(movie) {
-  return `<div class="art" style="--art-x:${movie.art % 4 * 100 / 3}%;--art-y:${Math.floor(movie.art / 4) * 50}%">${movie.poster ? `<img src="${escape(movie.poster)}" alt="" draggable="false" loading="eager" onload="this.classList.add('complete')" onerror="this.remove()">` : ''}</div>`;
+  if (!movie.title) return `<div class="art" style="--art-x:${movie.art % 4 * 100 / 3}%;--art-y:${Math.floor(movie.art / 4) * 50}%"></div>`;
+  return `<div class="art poster-art"><span aria-hidden="true">${icon('film',32)}${escape(movie.title)}<small>${movie.year || ''}</small></span>${movie.poster ? `<img data-poster-id="${escape(movie.id)}" src="${escape(movie.poster)}" alt="" draggable="false" loading="eager" onload="this.classList.add('complete')">` : ''}</div>`;
 }
 function movieDetails(movie) {
   return `<section class="panel detail-panel"><div class="eyebrow">THE DETAILS</div><h2>About the movie</h2>
@@ -174,6 +185,7 @@ function movieDetails(movie) {
   </section>`;
 }
 function swipeStatus() {
+  if (!state.preferencesReady && !state.ready && !state.capacity) return '';
   if (state.ready) return state.continuous ? '' :
     '<div class="swipe-status">Previous results saved <button class="outline" data-action="room-menu">Start unlimited swiping</button></div>';
   const message = state.preferencesReady
@@ -381,11 +393,15 @@ function discover() {
     const waiting = state.preferences !== null && !conflict;
     const local = credentials.tokens[0] && credentials.tokens[1];
     const labels = values => Object.fromEntries(values.map(value => [value, value]));
-    return `<main class="shell setup"><div class="intro"><div><div class="eyebrow accent">${escape(state.names[state.index])} &middot; MOVIE NIGHT</div>
+    return `<main class="shell setup screening"><div class="intro"><div>
+      <div class="filmstrip" aria-hidden="true">${[1,6,9].map(artIndex=>art({art:artIndex})).join('')}</div>
+      <div class="eyebrow accent">${escape(state.names[state.index])} &middot; MOVIE NIGHT</div>
       <h1>What should we <em>watch?</em></h1>
-      <p role="status">${waiting ? 'Your choices are saved. Waiting for ' + escape(state.names[1-state.index]) + ' to confirm before swiping.' : state.reconfirm ? 'Preferences reopened. Review your choices and confirm again. Both players must confirm before swiping.' : 'Both players need to confirm. Leave both sections blank for a mix. We’ll learn your taste from swipes.'}</p></div></div>
+      <p role="status">${waiting ? 'Your choices are saved. Waiting for ' + escape(state.names[1-state.index]) + ' to confirm before swiping.' : state.reconfirm ? 'Preferences reopened. Review your choices and confirm again. Both players must confirm before swiping.' : 'Pick your preferences or leave them open. Once you both confirm, swipe together on separate devices.'}</p>
+      <button class="ticket" data-action="invite"><span>Room code<strong>${state.code}</strong></span><span>${icon('link',17)} Share room</span></button>
+      <div class="room-tools"><button class="outline" data-action="new">Create room</button><button class="outline" data-action="join">Join with code</button><button class="text-button" data-action="group">Start a group of 3–10 ${icon('arrow',16)}</button></div>
+      </div></div>
       <form class="panel seeds">
-      <div class="setup-actions"><button class="outline" type="button" data-action="new">Create room</button><button class="outline" type="button" data-action="join">Join with code</button><button class="outline" type="button" data-action="group">Group mode · 3–10 people</button><button class="outline" type="button" data-action="invite">Room ${state.code}</button></div>
       ${conflict ? `<div role="alert"><strong>${state.conflictCount === 0 ? 'No shared movies yet' : 'Only ' + state.conflictCount + ' shared movies'}</strong>
         <p>You need 12 movies to start. Both sets of choices are saved. Either of you can add a language, choose Preferred, or broaden the film industries. Confirm your changes to continue.</p>
         ${local ? '<button type="button" class="outline" data-action="switch">Pass device to ' + escape(state.names[1-state.index]) + '</button>' : ''}
@@ -400,15 +416,15 @@ function discover() {
       <p>Your partner sees your choices live. <strong class="shared-count" role="status"></strong></p>
       <p class="choice-key"><span class="accent">● You</span><span class="partner-key">● Partner</span><span class="shared-count-key">● Both</span></p>
       ${waiting ? '' : '<div class="preference-tips" aria-live="polite"></div>'}
-      ${preferenceGroup('languages', 'Which languages would you like to watch in?', 'Original audio language. Dubbed versions may vary.', languages)}
-      <fieldset><legend>How important is the language?</legend>
+      ${preferenceGroup('languages', 'Languages', 'Choose the original audio. Dubbed versions may vary.', languages)}
+      <fieldset><legend>Language flexibility</legend>
       <p>Leave languages blank to allow all. Film industry selections always apply.</p>
       <div class="choices">
         <label><input type="radio" name="languageMode" value="required" checked>Required · Only selected languages</label>
         <label><input type="radio" name="languageMode" value="preferred">Preferred · Favor these, allow others</label>
       </div></fieldset>
-      ${preferenceGroup('cinemas', 'Which film industries do you enjoy?', 'Based on production country and original language. Both filters apply.', labels(cinemas))}
-      ${waiting ? '' : `<div class="setup-actions"><button class="primary">Confirm &amp; swipe ${icon('arrow',17)}</button>
+      ${preferenceGroup('cinemas', 'Film industries', 'These choices apply alongside your languages.', labels(cinemas))}
+      ${waiting ? '' : `<div class="setup-actions confirm-bar"><button class="primary">Confirm preferences ${icon('arrow',17)}</button>
       <button type="reset" class="outline">Clear choices</button><output aria-live="polite"></output></div>`}</form>
       </main>`;
   }
@@ -507,12 +523,12 @@ function invite(created = false) {
   const host = ['localhost','127.0.0.1','::1'].includes(location.hostname) && network.length ? network[0] + (location.port ? ':' + location.port : '') : location.host;
   const url = `${location.protocol}//${host}/?room=${state.code}`;
   const title = created ? 'Room created' : state.capacity ? 'Invite your group' : 'Invite your movie buddy';
-  if (state.capacity) modal(title, `<p>Share this room code or link on the same Wi-Fi network.</p><div class="invite-code">${state.code}</div><input id="invite-url" readonly value="${escape(url)}"><button class="outline" data-action="copy">Copy link</button>`);
-  else modal(title, `<p>Send this link to your partner on the same Wi-Fi network, or take turns on this device.</p><div class="invite-code">${state.code}</div><label class="form-label" for="invite-url">Room invite link</label><div class="copy-group"><input id="invite-url" value="${escape(url)}" readonly><button class="outline" data-action="copy">${icon('copy',18)} Copy</button></div>${!state.connected && credentials.active === 0 ? '<button class="primary full" data-action="switch">Play on this device</button>' : ''}`);
+  if (state.capacity) modal(title, `<p>Share this room code or link with your group.</p><div class="invite-code">${state.code}</div><input id="invite-url" readonly value="${escape(url)}"><button class="outline" data-action="copy">Copy link</button>`);
+  else modal(title, `<p>Send this link to your partner to join on this server, or take turns on this device.</p><div class="invite-code">${state.code}</div><label class="form-label" for="invite-url">Room invite link</label><div class="copy-group"><input id="invite-url" value="${escape(url)}" readonly><button class="outline" data-action="copy">${icon('copy',18)} Copy</button></div>${!state.connected && credentials.active === 0 ? '<button class="primary full" data-action="switch">Play on this device</button>' : ''}`);
   if (created) dialog.insertAdjacentHTML('beforeend','<button class="outline full" data-action="dismiss">Continue to preferences</button>');
 }
 function joinDialog(code = '') {
-  modal('Join a movie night', `<p>Use the same MovieMatch server as your host. On another device, open their invite link on the same Wi-Fi.</p><form id="join-form"><label class="form-label" for="name">Your name</label><input id="name" name="name" placeholder="Your name" maxlength="24" required><label class="form-label" for="code">Room code or invite link</label><input id="code" name="code" value="${escape(code)}" placeholder="ABC123" maxlength="2048" required><button class="primary full" type="submit">Join room ${icon('arrow',18)}</button></form>`);
+  modal('Join a movie night', `<p>Open your host's invite link or enter the room code while using the same MovieMatch server.</p><form id="join-form"><label class="form-label" for="name">Your name</label><input id="name" name="name" placeholder="Your name" maxlength="24" required><label class="form-label" for="code">Room code or invite link</label><input id="code" name="code" value="${escape(code)}" placeholder="ABC123" maxlength="2048" required><button class="primary full" type="submit">Join room ${icon('arrow',18)}</button></form>`);
 }
 async function vote(value) {
   const movie = selectedMovie();

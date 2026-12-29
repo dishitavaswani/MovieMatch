@@ -2,7 +2,7 @@
 
 ## Runtime and entry points
 
-Run `npm start` with Node.js 20+ at the repository root. The package uses ES modules and Node built-ins. Serving the included models requires no training job. The default URL is http://localhost:3000. The server binds to 0.0.0.0, so use a trusted network.
+Run `npm start` with Node.js 20+ at the repository root. The package uses ES modules and Node built-ins. Serving the included models requires no training job. The default URL is http://localhost:3000. The server binds to 0.0.0.0, so use a trusted network. For temporary public access without deployment, `cloudflared tunnel --url http://localhost:3000` forwards a Cloudflare Quick Tunnel to the local server. Its temporary URL works only while both processes remain running.
 
 ```text
 Browser index.html → app.js + preferences.js
@@ -33,6 +33,7 @@ Startup migrates incomplete confirmed legacy decks to continuous swiping while k
 - A known previous token links another seat token to a stable profile ID. The partnership key sorts member IDs, so seat order does not change group identity. The internal name `pair` also covers larger groups. `freezeProfiles` captures history for a room.
 - Startup reconstructs identities and replays eligible completed feedback in completion order. [Model](../model.js) `snapshotProfiles` decays personal intercepts, embedding adjustments and group correction weights with a 90-day half-life. Historical counts and the short event sequence have separate semantics.
 - **Limitations** — Drafts disappear on process restart. Clearing browser credentials can break profile continuity. Room files contain tokens and ratings. The write queue coordinates one process. There is no demonstrated shared database or cross-server synchronization.
+- A Quick Tunnel exposes the app to anyone who can reach its URL unless email access is restricted at the tunnel. It does not move room state off the host or make the single-process server highly available.
 
 ## Catalogue and prediction pipeline
 
@@ -56,6 +57,36 @@ Startup migrates incomplete confirmed legacy decks to continuous swiping while k
 
 ## Artifact boundaries
 
+In the offline Indian replay, --active compares the existing ensemble with the same scorer after five active card selections. The query uses uncertainty, residual film correlations and redundancy with observed swipes. Only the 24-card opening pool is accessible to the selector.
+
+The offline taste experiment adds per-viewer residual feedback to an activity-weighted title prior using regularized item correlations learned only from training histories. Each trajectory initializes separate profiles. The optional ensemble averages those scores with the earlier Indian neural forecasts before the existing group pipeline. Only chosen ratings update the extra state.
+
+The offline Indian cinema experiment joins Letterboxd ratings to catalogue TMDB IDs in DuckDB. The MovieLens and Indian scripts share the same signed-feedback trainer in `scripts/neural-core.js`. Indian checkpoints are keyed by TMDB ID and used in a separate scoring path. Never load them as MovieLens checkpoints. The replay reuses `trial` from `scripts/groups.js` and the original feedback model.
+
+The offline expanded replay maps unambiguous TMDB IDs through MovieLens 32M links. It keeps the original reviewer exclusions and exports additional item vectors to `expanded-neural.json`. The original-pool control and expanded after arm use those vectors alongside the replay model. The expanded before arm uses the same expanded histories with fallback predictions. The app keeps its separate neural checkpoint.
+
 `MOVIEMATCH_MODEL` selects the catalogue. `MOVIEMATCH_NEURAL` defaults to `data/neural-v2.json`. `MOVIEMATCH_CONTENT_PATH` defaults to `data/content.json` with `MOVIEMATCH_CONTENT` weight 2. [Group code](../group.js) reads `attention.json`, `sasrec.json` and `cohort.json` at module load even when a different strategy is selected. Ship these files together.
 
 [Replay entry point](../scripts/replay32.js) sets separate model, catalogue and content paths before imports. [Group trials](../scripts/groups.js) use cached histories and shadow ratings. Raw data and caches stay local. See [Rules](Rules.md) for reproduction and [Phases](Phases.md) for measured results.
+
+## Variable opening swipes (offline)
+
+The India replay's variable mode shares one query sequence across budgets. It preserves the existing first 12 active slots. Later slots query residual preference information from remaining opening cards plus up to 12 additional rated titles outside that group's nightly and fixed panels. Assertions check distinct votes, shared prefixes and disjoint evaluation movies. Each budget rebuilds its own ensemble from its prefix. Group scoring and nightly updates stay unchanged.
+
+Each viewer has an independent stopping rule in scripts/stopping.js. Starting at swipe two, the taste component scores the 40 most frequently rated training titles. Three consecutive updates must each retain at least four top-five titles and move scores by at most 0.015 on average in absolute value. This gives a five-swipe minimum and a hard cap of 30. Stability is a heuristic and can reflect weak information. Live rooms retain their existing match logic.
+
+## Film metadata experiment
+
+The --rich India replay uses scripts/film-features.js to join unique TMDB matches from the local Letterboxd metadata. Four sparse blocks represent the first eight credited actors, directors, themes plus mini-themes and comma-separated nanogenre descriptors as storytelling proxies. Each available block has norm 0.5. Missing blocks contribute zero. The dot product times 0.15 is added to residual correlation, capped at one. This exploratory fixed weight affects questions, stopping and taste predictions. No neural weights depend on metadata. Full-snapshot descriptors may incorporate later audience information. The rich JSON delta field compares against rich 12 swipes internally. Use rich-report.md for comparisons with the original same-budget models.
+
+## Personalized feature attention (offline)
+
+The --feature-attention replay replaces equal field weights in the rich experiment. scripts/feature-attention.js uses two inputs per metadata field. Support measures accumulated pairwise similarity among observed movies. Agreement measures whether the viewer reacted consistently to similar movies, using products of binary responses centered on training priors. Support is log-scaled and agreement shrinks toward zero with little evidence. A shared four-unit tanh network with field-specific biases and a softmax produces weights summing to one. Without overlap, learned field biases provide a common starting point. Missing descriptors contribute zero similarity.
+
+Each training reviewer supplies a deterministically shuffled prefix of 5 to 30 ratings, limited to reserve four prediction targets. Five passes of gradient descent minimize squared error on those four rating residuals using metadata signals. Training priors include training reviewers, while all evaluation reviewers are excluded from fitting. The loss optimizes individual predictions. Group fairness remains an evaluation outcome. Replay uses the same 0.15 metadata scale, residual correlations, group scoring and neural ensemble as --rich. A separate shuffle stream preserves group construction and rank draws. Only pairwise similarities are shared across viewers. Profile weights are recomputed lazily after new observations, affecting questions, stopping and predictions. No live profile or server changes.
+
+The attention JSON delta fields use the within-run 12-swipe reference. Use the [attention report](../data/feature-attention-report.md) for cross-model comparisons.
+
+## Poster resolution
+
+The audit reads the original catalog with MM_POSTER_AUDIT=1 and writes data/poster-sources.json keyed by movie ID. Normal catalog initialization expands the compact paths and IMDb IDs to a primary URL and optional posterBackups. Matching keeps alternate editions distinct from conflicting identifiers. Reviewed exceptions only affect artwork. The audit follows known MetaHub redirects and checks JPEG signatures for untyped successful responses. It caches checks locally and verifies selected primaries. Alternate URLs may be untested. Recheck artwork when refreshing the catalog.

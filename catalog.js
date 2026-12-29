@@ -91,11 +91,16 @@ for (const [id, [title, year, genres, poster, runtime]] of Object.entries(indian
 const posters = JSON.parse(readFileSync(new URL('./data/poster-ids.json', import.meta.url)));
 const posterFor = id => 'https://images.metahub.space/poster/medium/'+id+'/img';
 for (const movie of movies) {
+  // MovieLens 6776 has a conflicting IMDb link. Match Lagaan by TMDB ID.
+  if (movie.tmdbId === 19666) {
+    movie.poster = 'https://image.tmdb.org/t/p/w500/yNX9lFRAFeNLNRIXdqZK9gYrYKa.jpg';
+    continue;
+  }
   const id = movie.tmdbId === 66344 ? 'tt0422908' : posters[movie.movieLensId];
   if (id && !movie.poster) movie.poster = posterFor(id);
 }
 // Keep historical experiments on their original catalogue.
-if (!process.env.MOVIEMATCH_MODEL) {
+if (!process.env.MOVIEMATCH_MODEL || process.env.MM_COVERAGE) {
   const known = new Set(movies.map(m=>m.tmdbId).filter(Boolean));
   for (const film of JSON.parse(readFileSync(new URL('./data/releases.json', import.meta.url)))) {
     if (known.has(film.tmdbId)) continue;
@@ -117,6 +122,24 @@ if (!process.env.MOVIEMATCH_MODEL) {
   }
 }
 
+// The audit reads original sources so it can be repeated after catalog refreshes.
+if (!process.env.MM_POSTER_AUDIT) {
+  const sources = JSON.parse(readFileSync(new URL('./data/poster-sources.json', import.meta.url)));
+  const expand = value => value.startsWith('/') ? 'https://image.tmdb.org/t/p/w500' + value :
+    value.startsWith('tt') ? posterFor(value) : value;
+  for (const movie of movies) {
+    const entry = sources[movie.id];
+    if (!entry) continue;
+    const [poster, ...backups] = entry.map(expand);
+    movie.poster = poster || null;
+    if (backups.length) movie.posterBackups = backups;
+  }
+}
+
+if(process.env.MM_COVERAGE){
+  const ids=JSON.parse(readFileSync(new URL('./data/expanded-ids.json',import.meta.url)));
+  for(const m of movies) if(ids[m.id]) m.movieLensId=ids[m.id];
+}
 export const languages = {
   mr:'Marathi',pa:'Punjabi',kn:'Kannada',gu:'Gujarati',ur:'Urdu',
   en: 'English', hi: 'Hindi', ta: 'Tamil', te: 'Telugu', ml: 'Malayalam', bn: 'Bengali',

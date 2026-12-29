@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "expanded": "python scripts/expanded-links.py && node scripts/train-neural.js --expanded --replay32 && node scripts/expanded-replay.js",
     "start": "node server.js",
     "refresh:movies": "node scripts/releases.js",
     "evaluate": "node scripts/train-movielens.js --pairs --neural=0.75",

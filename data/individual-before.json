@@ -1,0 +1,16 @@
+{
+  "added": {
+    "users": 1850,
+    "n": 55628,
+    "correct": 34026,
+    "likes": 17569,
+    "squared": 13127.42159304549
+  },
+  "bollywood": {
+    "users": 518,
+    "n": 3815,
+    "correct": 2472,
+    "likes": 800,
+    "squared": 855.3693118150593
+  }
+}
