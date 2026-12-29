@@ -97,26 +97,26 @@ h1 em { font-style: normal; color: var(--accent); }
 .deck-progress i { flex: 1; height: 4px; border-radius: 3px; background: #3a373c; }
 .deck-progress i.current { background: var(--accent); }
 .deck-progress i.done { background: #b66c61; }
-.card-stack { position: relative; margin: 0 22px 20px 0; height: clamp(390px, 54vh, 535px); }
+.card-stack { position: relative; margin: 0 22px 20px 0; height: auto; }
 .card-behind { position: absolute; border-radius: 21px; border: 1px solid #403e44; background: #222226; width: 98%; height: 97%; top: 2%; }
 .back-one { right: -8px; transform: rotate(3.4deg); background: #2f292f; }
 .back-two { right: -14px; transform: rotate(6deg); background: #25262d; }
-.movie-card { position: relative; isolation: isolate; height: 100%; overflow: hidden; background: #252a33; border: 1px solid #5e575e; border-radius: 20px; box-shadow: 0 14px 36px #0006; touch-action: pan-y; cursor: grab; transition: transform .22s, opacity .22s; user-select: none; }
+.movie-card { position: relative; isolation: isolate; overflow: hidden; background: #252a33; border: 1px solid #5e575e; border-radius: 20px; box-shadow: 0 14px 36px #0006; touch-action: pan-y; cursor: grab; transition: transform .22s, opacity .22s; user-select: none; }
 .movie-card.dragging { cursor: grabbing; transition: none; }
 .movie-card.leaving-left { transform: translateX(-130%) rotate(-25deg) !important; opacity: 0; }
 .movie-card.leaving-right { transform: translateX(130%) rotate(25deg) !important; opacity: 0; }
 .art { position: absolute; inset: 0; overflow: hidden; background: #20212a; }
 .art::before { content: ''; position: absolute; left: 50%; top: 50%; height: 100%; min-width: 100%; aspect-ratio: 1; transform: translate(-50%, -50%); background-image: url('/assets/cinema-grid.png'); background-size: 400% 300%; background-position: var(--art-x) var(--art-y); }
-.art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; visibility: hidden; }
+.art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #121214; visibility: hidden; }
 .art img.complete { visibility: visible; }
-.card-shade { position: absolute; inset: 0; background: linear-gradient(180deg, #15151a60 0%, transparent 30%, #11111613 45%, #0f0e14d9 78%, #101015 100%); }
-.card-top { position: absolute; top: 17px; left: 17px; right: 17px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.movie-card .art { position: relative; height: clamp(300px, 49vh, 500px); }
+.card-top, .card-shade, .movie-kicker, .result-overlay { display: none; }
 .genre-badge, .year-badge { font-size: 11px; font-weight: 600; padding: 7px 11px; background: #16141bc7; border: 1px solid #c4b8b34a; border-radius: 7px; backdrop-filter: blur(8px); }
 .genre-badge { color: #fff5ed; }
 .year-badge { color: #ded8dc; }
-.card-content { position: absolute; bottom: 27px; left: 25px; right: 25px; }
+.card-content { position: relative; padding: 14px 18px; overflow-wrap: anywhere; }
 .movie-kicker { color: var(--accent); letter-spacing: 1.9px; font-size: 10px; font-weight: 700; margin-bottom: 7px; }
-.card-content h2 { font-size: clamp(31px, 3.6vw, 46px); letter-spacing: -1.5px; font-weight: 700; line-height: 1.05; text-shadow: 0 2px 12px #0008; margin-bottom: 12px; }
+.card-content h2 { font-size: clamp(21px, 2.4vw, 30px); letter-spacing: -1.5px; font-weight: 700; line-height: 1.05; text-shadow: 0 2px 12px #0008; margin-bottom: 12px; }
 .card-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px; color: #d0c8cf; }
 .card-meta span { color: #ff9d8c; }
 .swipe-stamp { position: absolute; top: 30%; left: 15%; right: 15%; text-align: center; border: 4px solid; border-radius: 8px; padding: 9px; font-size: 46px; font-weight: 800; transform: rotate(-12deg); opacity: 0; }
@@ -166,10 +166,10 @@ footer { padding: 19px 44px; max-width: 1320px; margin: 0 auto; border-top: 1px 
 .results-heading h2 span { color: var(--accent); font-size: 14px; background: #402b2c; border-radius: 7px; padding: 4px 7px; }
 .results-heading p { color: var(--muted); font-size: 13px; margin: 5px 0; }
 .results-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.result-card { position: relative; overflow: hidden; border: 1px solid #41383f; border-radius: 13px; min-height: 340px; display: flex; flex-direction: column; justify-content: end; }
-.result-overlay { position: absolute; inset: 0; background: linear-gradient(0deg, #141217 0%, #141217ed 30%, #14121730 85%); }
-.result-badge { position: absolute; top: 11px; left: 11px; display: flex; gap: 5px; align-items: center; background: #231d24e8; border: 1px solid #8d6258; color: #ffb09b; padding: 6px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; }
-.result-information { position: relative; padding: 14px; }
+.result-card { position: relative; overflow: hidden; border: 1px solid #41383f; border-radius: 13px; min-height: 340px; display: flex; flex-direction: column; justify-content: flex-start; }
+.result-card .art { position: relative; width: 100%; aspect-ratio: 2 / 3; flex: none; }
+.result-badge { align-self: flex-start; margin: 12px 10px 0; display: flex; gap: 5px; align-items: center; background: #231d24e8; border: 1px solid #8d6258; color: #ffb09b; padding: 6px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; }
+.result-information { position: relative; padding: 14px; overflow-wrap: anywhere; flex: 1; }
 .result-information h3 { font-size: 24px; line-height: 1.1; letter-spacing: -.6px; margin: 7px 0 8px; }
 .result-meta, .result-information p { font-size: 11px; color: #b5adb7; line-height: 1.6; }
 .result-rating { display: block; font-size: 11px; margin-bottom: 6px; }
@@ -208,7 +208,7 @@ input { background: #161519; border: 1px solid #4a4049; color: var(--text); padd
 @media (max-width: 790px) {
   .layout { grid-template-columns: minmax(178px, 215px) minmax(270px, 440px); gap: 20px; }
   .right-sidebar { grid-column: 2; }
-  .card-stack { height: 450px; }
+  .card-stack { height: auto; }
   .intro-right { display: none; }
   .top-inner { gap: 14px; }
   .topbar { height: 68px; }
@@ -234,7 +234,7 @@ input { background: #161519; border: 1px solid #4a4049; color: var(--text); padd
   .intro p { font-size: 12px; }
   .layout, .results-layout { display: flex; flex-direction: column; gap: 20px; }
   .deck-section { order: -1; width: 100%; }
-  .card-stack { height: min(112vw, 490px); margin-right: 22px; }
+  .card-stack { height: auto; margin-right: 22px; }
   .room-sidebar, .right-sidebar { width: 100%; }
   .room-sidebar { display: block; }
   .tip-panel { margin-top: 12px; }

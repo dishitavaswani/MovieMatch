@@ -59,3 +59,4 @@ Completed legacy room migration and verified the visible swipe status in Chrome.
 - **Planned by the user** — Pause feature work, study the code and test with a few people. Capture group size, language constraints, chosen rank, voluntary feedback, decision time and usability problems. Check repeat nights with the same people.
 - **Incomplete** — Real-world pilot outcomes, device coverage and measured long-term learning. No acceptance threshold has been agreed.
 - **Proposals only** — Compare more informative swipe selection with existing adaptive discovery, stronger online updates with current incremental profiles, and learned choice probabilities with fixed replay draws. Reassess after the pilot. No rollout is scheduled.
+Completed full-poster layouts on swipe and results cards, verified at 360 and 1100 px.

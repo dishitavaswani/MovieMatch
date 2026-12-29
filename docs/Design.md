@@ -50,3 +50,4 @@ Desktop discovery uses three grid tracks with a 300–480 px central card. Resul
 Native buttons, inputs and the labelled dialog support keyboard use. Focus-visible controls have a 2 px outline. Star controls have a separate focus rule. Toasts use a polite live region. Arrow keys handle pass and like with guards for dialogs, busy state, repeated keys and focused form controls.
 
 **Incomplete verification** — No accessibility conformance or mobile-device coverage is established by the Node suite. During the planned pilot check long names, counts such as 10/10, fallback art, focus after polling, contrast of secondary text, scrolling on small displays and handoff between players. Record observed failures separately from suggested improvements.
+Swipe and result cards contain the entire poster against a dark background. Titles, metadata and result badges sit below the artwork. Genre and year appear in the metadata.

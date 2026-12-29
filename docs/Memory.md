@@ -47,3 +47,4 @@ The update for main bundles the group ranking and UI changes, cohort trainer and
 ## Update practice
 
 After each meaningful task, refresh the current handoff with scope, changed behavior, validation actually performed, unresolved issues and the next agreed step. Update [Phases](Phases.md) and the relevant technical or product references. Keep proposals separate from commitments. Avoid storing individual feedback or credentials here.
+Poster fix — Replaced cover cropping with contain and separated captions. Isolated Chrome checks passed at 360 and 1100 px with portrait, landscape and tall images on swipe and result cards.
